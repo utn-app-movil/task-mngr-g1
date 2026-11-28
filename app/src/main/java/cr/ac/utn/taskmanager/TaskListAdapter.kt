@@ -42,10 +42,10 @@ class CustomViewHolder(view: View) : RecyclerView.ViewHolder(view) {
     val imgPicture: ImageView = view.findViewById(R.id.imgPicture_Item)
 
     fun bind(task: Task, itemClickListener: OnItemClickListener) {
-        tvTitle.text = task.title
-        tvStatus.text = task.status.name
-        tvPriority.text = task.priority.name
-        tvAssingTo.text = task.assignedTo
+        tvTitle.text = if (!task.parentId.isNullOrBlank()) "↳ [Subtarea] ${task.title}" else task.title
+        tvStatus.text = "Estado: ${task.status.name}"
+        tvPriority.text = "Prioridad: ${task.priority.name}"
+        tvAssingTo.text = "Asignado a: ${task.assignedTo}"
         imgPicture.setImageResource(R.drawable.ic_launcher_foreground)
         itemView.setOnClickListener {
             itemClickListener.onItemClick(task)

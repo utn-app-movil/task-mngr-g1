@@ -12,8 +12,14 @@ interface TaskDao {
     @Query("SELECT * FROM tasks")
     fun getAllTasks(): Flow<List<TaskEntity>>
 
+    @Query("SELECT * FROM tasks WHERE status = 'PENDING' OR status = 'IN_PROGRESS'")
+    fun getEligibleParentTasks(): Flow<List<TaskEntity>>
+
     @Query("SELECT * FROM tasks WHERE id = :idTask")
     suspend fun getTaskById(idTask: String): TaskEntity?
+
+    @Query("SELECT MAX(CAST(id AS INTEGER)) FROM tasks")
+    suspend fun getMaxTaskId(): Int?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertTask(task: TaskEntity)
