@@ -39,4 +39,5 @@
     <string name="TextCategoria">Categoría</string>
     <string name="TextPrecio">Precio</string>
     <string name="TextCantidad">Cantidad</string>
+    <string name="TextFotoPath">Ruta de Foto / Imagen</string>
 </resources>

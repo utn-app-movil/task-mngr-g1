@@ -48,7 +48,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:hint="@string/TextTitle">
+            android:hint="@string/TextNombre">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/txtNombre_Product"
@@ -62,7 +62,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:hint="@string/TextDescription">
+            android:hint="@string/TextCategoria">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/txtCategoria_Product"
@@ -76,7 +76,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:hint="@string/TextPriority">
+            android:hint="@string/TextPrecio">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/txtPrecio_Product"
@@ -90,7 +90,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:hint="@string/TextStatus">
+            android:hint="@string/TextCantidad">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/txtCantidad_Product"
@@ -104,7 +104,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:hint="@string/TextObservation">
+            android:hint="@string/TextFotoPath">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/txtFotoPath_Product"

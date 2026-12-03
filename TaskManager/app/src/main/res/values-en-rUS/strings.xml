@@ -41,4 +41,5 @@
     <string name="TextCategoria">Category</string>
     <string name="TextPrecio">Price</string>
     <string name="TextCantidad">Quantity</string>
+    <string name="TextFotoPath">Photo / Image Path</string>
 </resources>
