@@ -5,8 +5,9 @@ import kotlinx.coroutines.flow.Flow
 
 interface ITaskRepository {
     fun getTasks(): Flow<List<Task>>
-    suspend fun getById(id: String): Task?
-    suspend fun addTask(task: Task)
+    fun getEligibleParentTasks(): Flow<List<Task>>
+    suspend fun getById(id: Int): Task?
+    suspend fun addTask(task: Task): Long
     suspend fun updateTask(task: Task)
-    suspend fun deleteTask(id: String)
+    suspend fun deleteTask(id: Int)
 }
