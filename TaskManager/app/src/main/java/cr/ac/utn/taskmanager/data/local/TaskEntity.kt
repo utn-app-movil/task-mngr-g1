@@ -22,7 +22,9 @@ data class TaskEntity(
     val notes: String,
     val parentTaskId: Int? = null,
     val cancellationReason: String? = null,
-    val statusChangeDateTime: LocalDateTime? = null
+    val statusChangeDateTime: LocalDateTime? = null,
+    val productId: Int? = null,
+    val productNombre: String? = null
 )
 
 fun TaskEntity.toDomain(): Task {
@@ -38,7 +40,9 @@ fun TaskEntity.toDomain(): Task {
         notes = notes,
         parentTaskId = parentTaskId,
         cancellationReason = cancellationReason,
-        statusChangeDateTime = statusChangeDateTime
+        statusChangeDateTime = statusChangeDateTime,
+        productId = productId,
+        productNombre = productNombre
     )
 }
 
@@ -55,6 +59,8 @@ fun Task.toEntity(): TaskEntity {
         notes = notes,
         parentTaskId = parentTaskId,
         cancellationReason = cancellationReason,
-        statusChangeDateTime = statusChangeDateTime
+        statusChangeDateTime = statusChangeDateTime,
+        productId = productId,
+        productNombre = productNombre
     )
 }

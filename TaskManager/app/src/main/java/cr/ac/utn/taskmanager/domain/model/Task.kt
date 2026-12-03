@@ -15,5 +15,7 @@ data class Task(
     val notes: String,
     val parentTaskId: Int? = null,
     val cancellationReason: String? = null,
-    val statusChangeDateTime: LocalDateTime? = null
+    val statusChangeDateTime: LocalDateTime? = null,
+    val productId: Int? = null,
+    val productNombre: String? = null
 )

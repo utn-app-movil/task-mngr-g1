@@ -32,7 +32,6 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:editable="false"
                 android:ems="10"
                 android:inputType="text" />
 
@@ -151,6 +150,19 @@
 
         <Spinner
             android:id="@+id/spAssignTo_Task"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <!-- Producto / Insumo Requerido (Idea 1) -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Producto / Insumo Requerido"
+            android:textStyle="bold" />
+
+        <Spinner
+            android:id="@+id/spRequiredProduct_Task"
             android:layout_width="match_parent"
             android:layout_height="48dp" />
 

@@ -21,11 +21,13 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import cr.ac.utn.taskmanager.domain.model.Product
 import cr.ac.utn.taskmanager.domain.model.Task
 import cr.ac.utn.taskmanager.domain.model.TaskPriority
 import cr.ac.utn.taskmanager.domain.model.TaskStatus
 import cr.ac.utn.taskmanager.util.EXTRA_MESSAGE_ID
 import cr.ac.utn.taskmanager.util.util
+import cr.ac.utn.taskmanager.viewmodel.ProductViewModel
 import cr.ac.utn.taskmanager.viewmodel.TaskViewModel
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -41,6 +43,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
     private lateinit var spPriority: Spinner
     private lateinit var spAssignTo: Spinner
     private lateinit var spParentTask: Spinner
+    private lateinit var spRequiredProduct: Spinner
     private lateinit var txtCancellationReason: EditText
     private lateinit var lblCancellationReason: TextView
     private lateinit var txtObservation: EditText
@@ -56,11 +59,17 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
 
     private var selectablePeople: List<String> = emptyList()
     private var eligibleParentsList: List<Task> = emptyList()
+    private var availableProductsList: List<Product> = emptyList()
     private var availableStatusList: List<TaskStatus> = emptyList()
     private var currentParentTaskId: Int? = null
+    private var currentProductId: Int? = null
 
     private val taskViewModel: TaskViewModel by viewModels {
         TaskViewModel.Factory(application)
+    }
+
+    private val productViewModel: ProductViewModel by viewModels {
+        ProductViewModel.Factory(application)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -80,6 +89,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         spPriority = findViewById(R.id.spPriority_Task)
         spAssignTo = findViewById(R.id.spAssignTo_Task)
         spParentTask = findViewById(R.id.spParentTask_Task)
+        spRequiredProduct = findViewById(R.id.spRequiredProduct_Task)
         txtCancellationReason = findViewById(R.id.txtCancellationReason_Task)
         lblCancellationReason = findViewById(R.id.lblCancellationReason_Task)
         txtObservation = findViewById(R.id.txtObservation_Task)
@@ -91,6 +101,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
 
         setupSpinners()
         observeEligibleParents()
+        observeProducts()
 
         resetDate()
         val taskIdStr = intent.getStringExtra(EXTRA_MESSAGE_ID)
@@ -172,6 +183,15 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         spPriority.adapter = priorityAdapter
 
         selectablePeople = util.loadPeopleFromAssets(this)
+        if (selectablePeople.isEmpty()) {
+            selectablePeople = listOf(
+                "Juan Pérez",
+                "María Gómez",
+                "Carlos Rojas",
+                "Ana Torres",
+                "Laura Vargas"
+            )
+        }
 
         val assignAdapter = ArrayAdapter(
             this,
@@ -271,6 +291,28 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         }
     }
 
+    private fun observeProducts() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                productViewModel.products.collect { products ->
+                    availableProductsList = products
+                    val productOptions = mutableListOf("Ninguno")
+                    productOptions.addAll(products.map { "${it.nombre} (Stock: ${it.cantidad})" })
+
+                    val productAdapter = ArrayAdapter(
+                        this@TaskActivity,
+                        android.R.layout.simple_spinner_item,
+                        productOptions
+                    )
+                    productAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                    spRequiredProduct.adapter = productAdapter
+
+                    updateProductSpinnerSelection()
+                }
+            }
+        }
+    }
+
     private fun updateParentSpinnerSelection() {
         if (currentParentTaskId != null && currentParentTaskId!! > 0) {
             val parentIndex = eligibleParentsList.indexOfFirst { it.id == currentParentTaskId }
@@ -281,6 +323,19 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
             }
         } else {
             spParentTask.setSelection(0)
+        }
+    }
+
+    private fun updateProductSpinnerSelection() {
+        if (currentProductId != null && currentProductId!! > 0) {
+            val prodIndex = availableProductsList.indexOfFirst { it.id == currentProductId }
+            if (prodIndex >= 0) {
+                spRequiredProduct.setSelection(prodIndex + 1)
+            } else {
+                spRequiredProduct.setSelection(0)
+            }
+        } else {
+            spRequiredProduct.setSelection(0)
         }
     }
 
@@ -322,6 +377,9 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
 
                     currentParentTaskId = task.parentTaskId
                     updateParentSpinnerSelection()
+
+                    currentProductId = task.productId
+                    updateProductSpinnerSelection()
 
                     val dueDateStr = getDateFormatString(
                         task.dueDate.dayOfMonth,
@@ -379,6 +437,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         spPriority.isEnabled = enabled
         spAssignTo.isEnabled = enabled
         spParentTask.isEnabled = enabled
+        spRequiredProduct.isEnabled = enabled
         txtObservation.isEnabled = enabled
         txtCancellationReason.isEnabled = enabled
         btnDueDate.isEnabled = enabled
@@ -392,6 +451,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         resetDate()
         isEditMode = false
         currentParentTaskId = null
+        currentProductId = null
         txtId.isEnabled = true
         setFormEnabled(true)
         txtId.setText("")
@@ -402,6 +462,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         spPriority.setSelection(0)
         spAssignTo.setSelection(0)
         spParentTask.setSelection(0)
+        spRequiredProduct.setSelection(0)
         txtObservation.setText("")
         txtCancellationReason.setText("")
         tvDueDate.text = ""
@@ -447,6 +508,22 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
             null
         }
 
+        val productSelectionIndex = spRequiredProduct.selectedItemPosition
+        val selectedProduct = if (productSelectionIndex > 0 && productSelectionIndex <= availableProductsList.size) {
+            availableProductsList[productSelectionIndex - 1]
+        } else {
+            null
+        }
+
+        if (selectedProduct != null && selectedProduct.cantidad <= 0) {
+            Toast.makeText(
+                this@TaskActivity,
+                "El producto '${selectedProduct.nombre}' no tiene stock disponible (Stock: 0)",
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+
         val dueDate = util.parseStringToDateModern(
             tvDueDate.text.toString(),
             "dd/MM/yyyy"
@@ -463,7 +540,9 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
             priority = selectedPriority,
             notes = notes,
             parentTaskId = parentTaskId,
-            cancellationReason = if (selectedStatus == TaskStatus.CANCELLED) cancellationReason else null
+            cancellationReason = if (selectedStatus == TaskStatus.CANCELLED) cancellationReason else null,
+            productId = selectedProduct?.id,
+            productNombre = selectedProduct?.nombre
         )
 
         val progressDialog = util.showProgressDialog(this, getString(R.string.TextSaving))
