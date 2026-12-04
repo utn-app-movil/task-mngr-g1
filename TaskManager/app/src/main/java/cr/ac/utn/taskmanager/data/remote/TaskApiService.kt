@@ -13,24 +13,25 @@ import retrofit2.http.Query
 
 interface TaskApiService {
 
-    @GET("api/tasks")
+    @GET("")
     suspend fun getTasks(@Query("status") status: String? = null): Response<ApiResponse<List<Task>>>
 
-    @GET("api/tasks/{id}")
+    @GET("")
     suspend fun getTaskById(@Path("id") id: Int): Response<ApiResponse<Task>>
 
-    @POST("api/tasks")
+
+    @POST("")
     suspend fun createTask(@Body task: Task): Response<ApiResponse<Task>>
 
-    @PUT("api/tasks/{id}")
+    @PUT("")
     suspend fun updateTask(
         @Path("id") id: Int,
         @Body task: Task
     ): Response<ApiResponse<Task>>
 
-    @DELETE("api/tasks/{id}")
+    @DELETE("")
     suspend fun deleteTask(@Path("id") id: Int): Response<ApiResponse<Any>>
 
-    @GET("api/tasks/metrics")
+    @GET("")
     suspend fun getTaskMetrics(): Response<ApiResponse<TaskMetrics>>
 }

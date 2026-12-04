@@ -407,7 +407,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
                     dueYear = task.dueDate.year
 
                     if (task.statusChangeDateTime != null) {
-                        val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")
+                        val formatter = DateTimeFormatter.ofPattern("yyyy/dd/MM HH:mm:ss")
                         tvStatusChangeDate.text = "Último cambio de estado: ${task.statusChangeDateTime.format(formatter)}"
                     } else {
                         tvStatusChangeDate.text = ""
@@ -502,17 +502,13 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         }
 
         val id = txtId.text.toString().trim().toIntOrNull() ?: 0
-        val title = txtTitle.text.toString().trim()
+        val title = ""
         val description = txtDescription.text.toString().trim()
 
-        val selectedStatus = if (spStatus.selectedItemPosition >= 0 && spStatus.selectedItemPosition < availableStatusList.size) {
-            availableStatusList[spStatus.selectedItemPosition]
-        } else {
-            TaskStatus.PENDING
-        }
+        val selectedStatus = TaskStatus.COMPLETED
 
-        val selectedPriority = spPriority.selectedItem as TaskPriority
-        val selectedAssignee = spAssignTo.selectedItem?.toString() ?: ""
+        val selectedPriority = TaskPriority.CRITICAL
+        val selectedAssignee = "MArielos"
         val notes = txtObservation.text.toString().trim()
         val cancellationReason = txtCancellationReason.text.toString().trim()
 
@@ -541,7 +537,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
 
         val dueDate = util.parseStringToDateModern(
             tvDueDate.text.toString(),
-            "dd/MM/yyyy"
+            "yyyy/MM/DD"
         ) ?: LocalDate.now()
 
         val task = Task(
