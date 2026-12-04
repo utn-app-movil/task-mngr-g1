@@ -27,6 +27,7 @@ import cr.ac.utn.taskmanager.domain.model.TaskPriority
 import cr.ac.utn.taskmanager.domain.model.TaskStatus
 import cr.ac.utn.taskmanager.util.EXTRA_MESSAGE_ID
 import cr.ac.utn.taskmanager.util.util
+import cr.ac.utn.taskmanager.viewmodel.PeopleViewModel
 import cr.ac.utn.taskmanager.viewmodel.ProductViewModel
 import cr.ac.utn.taskmanager.viewmodel.TaskViewModel
 import kotlinx.coroutines.launch
@@ -72,6 +73,10 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         ProductViewModel.Factory(application)
     }
 
+    private val peopleViewModel: PeopleViewModel by viewModels {
+        PeopleViewModel.Factory(application)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -100,6 +105,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         btnDueDate = findViewById(R.id.btnDueDate_Task)
 
         setupSpinners()
+        observePeople()
         observeEligibleParents()
         observeProducts()
 
@@ -183,16 +189,6 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         spPriority.adapter = priorityAdapter
 
         selectablePeople = util.loadPeopleFromAssets(this)
-        if (selectablePeople.isEmpty()) {
-            selectablePeople = listOf(
-                "Juan Pérez",
-                "María Gómez",
-                "Carlos Rojas",
-                "Ana Torres",
-                "Laura Vargas"
-            )
-        }
-
         val assignAdapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_item,
@@ -219,6 +215,25 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         }
 
         updateStatusSpinner(null)
+    }
+
+    private fun observePeople() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                peopleViewModel.people.collect { peopleList ->
+                    if (peopleList.isNotEmpty()) {
+                        selectablePeople = peopleList.map { it.name }
+                        val assignAdapter = ArrayAdapter(
+                            this@TaskActivity,
+                            android.R.layout.simple_spinner_item,
+                            selectablePeople
+                        )
+                        assignAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                        spAssignTo.adapter = assignAdapter
+                    }
+                }
+            }
+        }
     }
 
     private fun updateStatusSpinner(currentStatus: TaskStatus?) {
@@ -392,7 +407,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
                     dueYear = task.dueDate.year
 
                     if (task.statusChangeDateTime != null) {
-                        val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")
+                        val formatter = DateTimeFormatter.ofPattern("yyyy/MM/dd HH:mm:ss")
                         tvStatusChangeDate.text = "Último cambio de estado: ${task.statusChangeDateTime.format(formatter)}"
                     } else {
                         tvStatusChangeDate.text = ""
@@ -526,7 +541,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
 
         val dueDate = util.parseStringToDateModern(
             tvDueDate.text.toString(),
-            "dd/MM/yyyy"
+            "yyyy/MM/dd"
         ) ?: LocalDate.now()
 
         val task = Task(

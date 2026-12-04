@@ -17,5 +17,6 @@ data class Task(
     val cancellationReason: String? = null,
     val statusChangeDateTime: LocalDateTime? = null,
     val productId: Int? = null,
-    val productNombre: String? = null
+    val productNombre: String? = null,
+    val statusHistory: List<StatusHistoryEntry>? = emptyList()
 )
