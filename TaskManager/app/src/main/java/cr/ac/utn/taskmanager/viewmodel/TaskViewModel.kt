@@ -10,6 +10,9 @@ import cr.ac.utn.taskmanager.domain.model.Task
 import cr.ac.utn.taskmanager.domain.model.TaskMetrics
 import cr.ac.utn.taskmanager.domain.model.TaskStatus
 import cr.ac.utn.taskmanager.domain.repository.ITaskRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.catch
+import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -25,7 +28,27 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _currentStatusFilter = MutableStateFlow<String?>(null)
 
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error.asStateFlow()
+
+    fun clearError() {
+        _error.value = null
+    }
+
+    private fun errorMessage(e: Exception, fallback: String): String {
+        if (e is CancellationException) throw e
+        return if (e is IOException) {
+            "Unable to connect to the server. Please check your internet connection."
+        } else {
+            e.message ?: fallback
+        }
+    }
+
     val tasks: StateFlow<List<Task>> = repository.getTasks()
+        .catch { e ->
+            if (e !is Exception) throw e
+            _error.value = errorMessage(e, "Unable to load tasks")
+        }
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5000),
@@ -33,6 +56,10 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
         )
 
     val eligibleParentTasks: StateFlow<List<Task>> = repository.getEligibleParentTasks()
+        .catch { e ->
+            if (e !is Exception) throw e
+            _error.value = errorMessage(e, "Unable to load parent tasks")
+        }
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5000),
@@ -49,35 +76,21 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
     fun fetchMetrics() {
         viewModelScope.launch {
             try {
-                val metrics = repository.getTaskMetrics()
-                if (metrics != null) {
-                    _taskMetrics.value = metrics
-                } else {
-                    calculateLocalMetrics()
-                }
+                _taskMetrics.value = repository.getTaskMetrics()
+                    ?: throw Exception("Task metrics not received")
             } catch (e: Exception) {
-                calculateLocalMetrics()
+                _taskMetrics.value = null
+                _error.value = errorMessage(e, "Unable to load metrics")
             }
         }
     }
 
-    private fun calculateLocalMetrics() {
-        val currentTasks = tasks.value
-        val pending = currentTasks.count { it.status == TaskStatus.PENDING }
-        val inProgress = currentTasks.count { it.status == TaskStatus.IN_PROGRESS }
-        val completed = currentTasks.count { it.status == TaskStatus.COMPLETED }
-        val cancelled = currentTasks.count { it.status == TaskStatus.CANCELLED }
-        _taskMetrics.value = TaskMetrics(
-            totalTasks = currentTasks.size,
-            pendingCount = pending,
-            inProgressCount = inProgress,
-            completedCount = completed,
-            cancelledCount = cancelled
-        )
-    }
-
     suspend fun getTaskById(id: Int): Task? {
-        return repository.getById(id)
+        return try {
+            repository.getById(id)
+        } catch (e: Exception) {
+            throw Exception(errorMessage(e, "Unable to load task"), e)
+        }
     }
 
     fun saveTask(task: Task, onResult: (Boolean, String?, Long) -> Unit) {
@@ -85,7 +98,7 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val taskToInsert = task.copy(
                     id = 0,
-                    status = TaskStatus.COMPLETED,
+                    status = TaskStatus.PENDING,
                     creationDate = LocalDate.now(),
                     statusChangeDateTime = LocalDateTime.now()
                 )
@@ -94,7 +107,7 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
                 fetchMetrics()
                 onResult(true, null, insertedId)
             } catch (e: Exception) {
-                onResult(false, e.message ?: "Error al guardar tarea", 0L)
+                onResult(false, errorMessage(e, "Error al guardar tarea"), 0L)
             }
         }
     }
@@ -145,7 +158,7 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
                 fetchMetrics()
                 onResult(true, null)
             } catch (e: Exception) {
-                onResult(false, e.message ?: "Error al actualizar tarea")
+                onResult(false, errorMessage(e, "Error al actualizar tarea"))
             }
         }
     }
@@ -163,7 +176,7 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
                 fetchMetrics()
                 onResult(true, null)
             } catch (e: Exception) {
-                onResult(false, e.message ?: "Error al eliminar tarea")
+                onResult(false, errorMessage(e, "Error al eliminar tarea"))
             }
         }
     }
