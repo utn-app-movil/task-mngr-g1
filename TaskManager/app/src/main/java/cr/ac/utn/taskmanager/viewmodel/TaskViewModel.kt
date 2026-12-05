@@ -25,12 +25,14 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _currentStatusFilter = MutableStateFlow<String?>(null)
 
-    val tasks: StateFlow<List<Task>> = repository.getTasks()
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000),
-            emptyList()
-        )
+    private val _tasks = MutableStateFlow<List<Task>>(emptyList())
+    val tasks: StateFlow<List<Task>> = _tasks.asStateFlow()
+
+    fun refreshTasks() {
+        viewModelScope.launch {
+            repository.getTasks().collect { _tasks.value = it }
+        }
+    }
 
     val eligibleParentTasks: StateFlow<List<Task>> = repository.getEligibleParentTasks()
         .stateIn(
@@ -43,6 +45,7 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
     val taskMetrics: StateFlow<TaskMetrics?> = _taskMetrics.asStateFlow()
 
     init {
+        refreshTasks()
         fetchMetrics()
     }
 
@@ -85,7 +88,6 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val taskToInsert = task.copy(
                     id = 0,
-                    status = TaskStatus.COMPLETED,
                     creationDate = LocalDate.now(),
                     statusChangeDateTime = LocalDateTime.now()
                 )
@@ -121,7 +123,7 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
                     return@launch
                 }
 
-                if (newStatus == TaskStatus.IN_PROGRESS && task.dueDate.isBefore(LocalDate.now())) {
+                if (newStatus == TaskStatus.IN_PROGRESS && currentStatus != TaskStatus.IN_PROGRESS && task.dueDate.isBefore(LocalDate.now())) {
                     onResult(false, "No se puede mover a En Progreso porque la fecha de vencimiento es menor a la fecha actual")
                     return@launch
                 }

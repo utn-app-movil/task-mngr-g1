@@ -126,6 +126,12 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        taskViewModel.refreshTasks()
+        taskViewModel.fetchMetrics()
+    }
+
     override fun onItemClick(task: Task) {
         util.openActivity(
             this,
