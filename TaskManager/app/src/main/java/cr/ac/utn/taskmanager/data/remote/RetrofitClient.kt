@@ -63,10 +63,10 @@ class LocalDateTimeAdapter : TypeAdapter<LocalDateTime>() {
 
 object RetrofitClient {
 
-    private const val BASE_URL = "https://apiproduct-d4aefnf0h9gscvc4.eastus-01.azurewebsites.net/"
+    private const val BASE_URL = "https://taskmanager-api-movil-cafre0g5hedqhmb3.eastus-01.azurewebsites.net/"
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BODY
+        level = HttpLoggingInterceptor.Level.NONE
     }
 
     private val okHttpClient = OkHttpClient.Builder()
@@ -78,6 +78,7 @@ object RetrofitClient {
 
     private val gson: Gson by lazy {
         GsonBuilder()
+            .serializeNulls()
             .registerTypeAdapter(LocalDate::class.java, LocalDateAdapter())
             .registerTypeAdapter(LocalDateTime::class.java, LocalDateTimeAdapter())
             .create()

@@ -66,6 +66,11 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
         observeViewModel()
     }
 
+    override fun onResume() {
+        super.onResume()
+        taskViewModel.loadTasks()
+    }
+
     private fun setupFilterSpinner() {
         val filterAdapter = ArrayAdapter(
             this,
