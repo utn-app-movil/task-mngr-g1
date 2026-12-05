@@ -1,5 +1,6 @@
 package cr.ac.utn.taskmanager
 
+import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.os.Bundle
 import android.view.Menu
@@ -486,9 +487,52 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
     }
 
     private fun isValidationData(): Boolean {
-        return txtTitle.text.toString().trim().isNotBlank()
-                && txtDescription.text.toString().trim().isNotBlank()
-                && tvDueDate.text.toString().trim().isNotBlank()
+        var isValid = true
+        val title = txtTitle.text.toString().trim()
+        val description = txtDescription.text.toString().trim()
+        val dueDateStr = tvDueDate.text.toString().trim()
+        val selectedStatus = if (spStatus.selectedItem != null) spStatus.selectedItem as TaskStatus else TaskStatus.PENDING
+        val cancellationReason = txtCancellationReason.text.toString().trim()
+
+        if (title.isEmpty()) {
+            txtTitle.error = "Campo obligatorio"
+            isValid = false
+        } else {
+            txtTitle.error = null
+        }
+
+        if (description.isEmpty()) {
+            txtDescription.error = "Campo obligatorio"
+            isValid = false
+        } else {
+            txtDescription.error = null
+        }
+
+        if (dueDateStr.isEmpty()) {
+            tvDueDate.error = "Campo obligatorio"
+            isValid = false
+        } else {
+            tvDueDate.error = null
+        }
+
+        if (spAssignTo.selectedItem == null || spAssignTo.selectedItem.toString().isBlank()) {
+            Toast.makeText(this, "Debe seleccionar una persona asignada", Toast.LENGTH_SHORT).show()
+            isValid = false
+        }
+
+        if (selectedStatus == TaskStatus.CANCELLED && cancellationReason.isEmpty()) {
+            txtCancellationReason.error = "Debe indicar la razón de cancelación"
+            showErrorDialog("[MISSING_CANCELLATION_REASON] Debe indicar la razón de cancelación cuando el estado es CANCELLED.")
+            isValid = false
+        } else {
+            txtCancellationReason.error = null
+        }
+
+        if (!isValid) {
+            Toast.makeText(this, "Por favor complete todos los campos obligatorios", Toast.LENGTH_LONG).show()
+        }
+
+        return isValid
     }
 
     private fun saveTask() {
@@ -502,13 +546,13 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         }
 
         val id = txtId.text.toString().trim().toIntOrNull() ?: 0
-        val title = ""
+        val title = txtTitle.text.toString().trim()
         val description = txtDescription.text.toString().trim()
 
-        val selectedStatus = TaskStatus.COMPLETED
+        val selectedStatus = if (spStatus.selectedItem != null) spStatus.selectedItem as TaskStatus else TaskStatus.PENDING
 
-        val selectedPriority = TaskPriority.CRITICAL
-        val selectedAssignee = "MArielos"
+        val selectedPriority = if (spPriority.selectedItem != null) spPriority.selectedItem as TaskPriority else TaskPriority.LOW
+        val selectedAssignee = if (spAssignTo.selectedItem != null) spAssignTo.selectedItem.toString() else ""
         val notes = txtObservation.text.toString().trim()
         val cancellationReason = txtCancellationReason.text.toString().trim()
 
@@ -537,7 +581,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
 
         val dueDate = util.parseStringToDateModern(
             tvDueDate.text.toString(),
-            "yyyy/MM/DD"
+            "dd/MM/yyyy"
         ) ?: LocalDate.now()
 
         val task = Task(
@@ -569,11 +613,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
                         Toast.LENGTH_LONG
                     ).show()
                 } else {
-                    Toast.makeText(
-                        this@TaskActivity,
-                        error ?: getString(R.string.TextSaveError),
-                        Toast.LENGTH_LONG
-                    ).show()
+                    showErrorDialog(error ?: getString(R.string.TextSaveError))
                 }
             }
         } else {
@@ -587,11 +627,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
                         Toast.LENGTH_LONG
                     ).show()
                 } else {
-                    Toast.makeText(
-                        this@TaskActivity,
-                        error ?: getString(R.string.TextSaveError),
-                        Toast.LENGTH_LONG
-                    ).show()
+                    showErrorDialog(error ?: getString(R.string.TextSaveError))
                 }
             }
         }
@@ -611,12 +647,16 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
                     Toast.LENGTH_LONG
                 ).show()
             } else {
-                Toast.makeText(
-                    this@TaskActivity,
-                    error ?: getString(R.string.TextDeleteError),
-                    Toast.LENGTH_LONG
-                ).show()
+                showErrorDialog(error ?: getString(R.string.TextDeleteError))
             }
         }
+    }
+
+    private fun showErrorDialog(message: String) {
+        AlertDialog.Builder(this)
+            .setTitle("Atención / Error del Servidor")
+            .setMessage(message)
+            .setPositiveButton("Aceptar") { dialog, _ -> dialog.dismiss() }
+            .show()
     }
 }

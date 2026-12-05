@@ -21,16 +21,19 @@ class TaskManagerApp : Application() {
         TaskRoomRepository(database.taskDao())
     }
 
-    val taskRepository: ITaskRepository by lazy {
-        taskRoomRepository
-    }
-
     val taskRemoteRepository: ITaskRepository by lazy {
         TaskRemoteRepository(RetrofitClient.taskApiService)
+    }
+
+    val taskRepository: ITaskRepository by lazy {
+        taskRemoteRepository
     }
 
     val productRepository: IProductRepository by lazy {
         ProductRepositoryImpl(RetrofitClient.apiService)
     }
 
+    val peopleRepository: IPeopleRepository by lazy {
+        PeopleRepositoryImpl(RetrofitClient.peopleApiService)
+    }
 }
