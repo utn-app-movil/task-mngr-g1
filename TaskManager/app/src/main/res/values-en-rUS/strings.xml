@@ -42,4 +42,23 @@
     <string name="TextPrecio">Price</string>
     <string name="TextCantidad">Quantity</string>
     <string name="TextFotoPath">Photo / Image Path</string>
+
+    <string name="TextInvalidId">Enter a valid numeric ID</string>
+    <string name="TextIncompleteData">Incomplete data</string>
+    <string name="TextNoParent">None (Main Task)</string>
+    <string name="TextNoProduct">None</string>
+    <string name="TextTaskFinalized">The task is Completed/Cancelled and cannot be modified</string>
+    <string name="TextStatusChange">Last status change:</string>
+    <string name="TextNoStock">has no stock available</string>
+    <string name="TextInvalidDate">The due date is not valid</string>
+    <string name="TextCancellationRequired">You must enter the cancellation reason</string>
+    <string name="TextAssignedId">Assigned ID:</string>
+    <string name="TextTaskNotExist">The task does not exist</string>
+    <string name="TextNoConnection">Could not reach the server. Check your internet connection and try again.</string>
+    <string name="TextErrorGeneric">An unexpected error occurred</string>
+    <string name="TextMetricTotal">Total:</string>
+    <string name="TextMetricPending">Pending:</string>
+    <string name="TextMetricInProgress">In Progress:</string>
+    <string name="TextMetricCompleted">Completed:</string>
+    <string name="TextMetricCancelled">Cancelled:</string>
 </resources>

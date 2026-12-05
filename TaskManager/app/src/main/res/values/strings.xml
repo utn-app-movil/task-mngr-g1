@@ -40,4 +40,23 @@
     <string name="TextPrecio">Precio</string>
     <string name="TextCantidad">Cantidad</string>
     <string name="TextFotoPath">Ruta de Foto / Imagen</string>
+
+    <string name="TextInvalidId">Ingrese un ID numérico válido</string>
+    <string name="TextIncompleteData">Datos incompletos</string>
+    <string name="TextNoParent">Ninguna (Tarea Principal)</string>
+    <string name="TextNoProduct">Ninguno</string>
+    <string name="TextTaskFinalized">La tarea está Finalizada/Cancelada y no se puede modificar</string>
+    <string name="TextStatusChange">Último cambio de estado:</string>
+    <string name="TextNoStock">no tiene stock disponible</string>
+    <string name="TextInvalidDate">La fecha de vencimiento no es válida</string>
+    <string name="TextCancellationRequired">Debe indicar la razón de cancelación</string>
+    <string name="TextAssignedId">ID asignado:</string>
+    <string name="TextTaskNotExist">La tarea no existe</string>
+    <string name="TextNoConnection">No hay conexión con el servidor. Revise su internet e intente de nuevo.</string>
+    <string name="TextErrorGeneric">Ocurrió un error inesperado</string>
+    <string name="TextMetricTotal">Total:</string>
+    <string name="TextMetricPending">Pendientes:</string>
+    <string name="TextMetricInProgress">En progreso:</string>
+    <string name="TextMetricCompleted">Completadas:</string>
+    <string name="TextMetricCancelled">Canceladas:</string>
 </resources>

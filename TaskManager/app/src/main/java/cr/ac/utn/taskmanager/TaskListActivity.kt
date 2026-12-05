@@ -1,11 +1,13 @@
 package cr.ac.utn.taskmanager
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -35,8 +37,7 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
     private lateinit var tvCompletedCount: TextView
     private lateinit var tvCancelledCount: TextView
     private lateinit var spFilterStatus: Spinner
-
-    private var allTasksList: List<Task> = emptyList()
+    private var progressDialog: AlertDialog? = null
     private val filterOptions = arrayOf("TODAS", "PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED")
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,6 +67,16 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
         observeViewModel()
     }
 
+    override fun onRestart() {
+        super.onRestart()
+        taskViewModel.refreshAll()
+    }
+
+    override fun onDestroy() {
+        progressDialog?.dismiss()
+        super.onDestroy()
+    }
+
     private fun setupFilterSpinner() {
         val filterAdapter = ArrayAdapter(
             this,
@@ -77,48 +88,61 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
 
         spFilterStatus.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                applyCurrentFilter()
+                // posicion 0 = TODAS, se manda null para que el API devuelva todo
+                if (position == 0) {
+                    taskViewModel.setStatusFilter(null)
+                } else {
+                    taskViewModel.setStatusFilter(filterOptions[position])
+                }
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
     }
 
-    private fun applyCurrentFilter() {
-        val selectedFilter = filterOptions[spFilterStatus.selectedItemPosition]
-        val filtered = if (selectedFilter == "TODAS") {
-            allTasksList
-        } else {
-            allTasksList.filter { it.status.name.equals(selectedFilter, ignoreCase = true) }
-        }
-        taskAdapter.updateTasks(filtered)
-    }
-
     private fun observeViewModel() {
-        val progressDialog = util.showProgressDialog(this, getString(R.string.TextLoading))
-        var isFirstLoad = true
-
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     taskViewModel.tasks.collect { tasks ->
-                        allTasksList = tasks
-                        applyCurrentFilter()
-                        if (isFirstLoad) {
-                            isFirstLoad = false
-                            progressDialog.dismiss()
-                        }
+                        taskAdapter.updateTasks(tasks)
                     }
                 }
 
                 launch {
                     taskViewModel.taskMetrics.collect { metrics ->
                         if (metrics != null) {
-                            tvTotalTasks.text = "Total: ${metrics.totalTasks}"
-                            tvPendingCount.text = "Pending: ${metrics.pendingCount}"
-                            tvInProgressCount.text = "In Progress: ${metrics.inProgressCount}"
-                            tvCompletedCount.text = "Completed: ${metrics.completedCount}"
-                            tvCancelledCount.text = "Cancelled: ${metrics.cancelledCount}"
+                            tvTotalTasks.text = getString(R.string.TextMetricTotal) + " " + metrics.totalTasks
+                            tvPendingCount.text = getString(R.string.TextMetricPending) + " " + metrics.pendingCount
+                            tvInProgressCount.text = getString(R.string.TextMetricInProgress) + " " + metrics.inProgressCount
+                            tvCompletedCount.text = getString(R.string.TextMetricCompleted) + " " + metrics.completedCount
+                            tvCancelledCount.text = getString(R.string.TextMetricCancelled) + " " + metrics.cancelledCount
+                        }
+                    }
+                }
+
+                // ProgressDialog mientras se espera la respuesta del API
+                launch {
+                    taskViewModel.isLoading.collect { loading ->
+                        if (loading) {
+                            if (progressDialog == null) {
+                                progressDialog = util.showProgressDialog(
+                                    this@TaskListActivity,
+                                    getString(R.string.TextLoading)
+                                )
+                            }
+                        } else {
+                            progressDialog?.dismiss()
+                            progressDialog = null
+                        }
+                    }
+                }
+
+                launch {
+                    taskViewModel.errorMessage.collect { message ->
+                        if (message != null) {
+                            Toast.makeText(this@TaskListActivity, message, Toast.LENGTH_LONG).show()
+                            taskViewModel.clearError()
                         }
                     }
                 }
