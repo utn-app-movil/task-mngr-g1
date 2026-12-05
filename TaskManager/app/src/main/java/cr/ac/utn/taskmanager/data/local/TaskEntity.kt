@@ -6,10 +6,11 @@ import cr.ac.utn.taskmanager.domain.model.Task
 import cr.ac.utn.taskmanager.domain.model.TaskPriority
 import cr.ac.utn.taskmanager.domain.model.TaskStatus
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 @Entity(tableName = "tasks")
 data class TaskEntity (
-    @PrimaryKey val id: String,
+    @PrimaryKey (autoGenerate = true) val id: Int = 0,
     val title: String,
     val description: String,
     val dueDate: LocalDate,
@@ -17,7 +18,10 @@ data class TaskEntity (
     val status: TaskStatus,
     val assignedTo: String,
     val priority: TaskPriority,
-    val notes: String
+    val notes: String,
+    val parentTaskId: Int?,
+    val cancellationReason: String?,
+    val statusChangeDateTime: LocalDateTime?
 )
 
 fun TaskEntity.toDomain(): Task {
@@ -30,7 +34,12 @@ fun TaskEntity.toDomain(): Task {
         status = status,
         assignedTo = assignedTo,
         priority = priority,
-        notes = notes
+        notes = notes,
+        parentTaskId = parentTaskId,
+        cancellationReason = cancellationReason,
+        statusChangeDateTime = statusChangeDateTime
+
+
     )
 }
 
@@ -44,6 +53,11 @@ fun Task.toEntity(): TaskEntity {
         status = status,
         assignedTo = assignedTo,
         priority = priority,
-        notes = notes
+        notes = notes,
+        parentTaskId = parentTaskId,
+        cancellationReason = cancellationReason,
+        statusChangeDateTime = statusChangeDateTime
+
+
     )
 }

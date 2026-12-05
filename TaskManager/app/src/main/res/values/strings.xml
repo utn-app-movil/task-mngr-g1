@@ -33,4 +33,10 @@
     <string name="TextLoading">Cargando datos...</string>
     <string name="TextSaving">Guardando datos...</string>
     <string name="TextDeleting">Eliminando datos...</string>
+    <string name="TextTaskNotEditable">Una tarea completada o cancelada no se puede modificar.</string>
+    <string name="TextInvalidStatusChange">El cambio de estado no está permitido.</string>
+    <string name="TextCancellationReasonRequired">Debe indicar la razón de la cancelación.</string>
+    <string name="TextDueDateExpired">No se puede pasar a En progreso porque la fecha de vencimiento ya pasó.</string>
+    <string name="TextNoParentTask">Ninguna (tarea principal)</string>
+    <string name="TextLastStatusChange">Último cambio de estado: %1$s</string>
 </resources>
