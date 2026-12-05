@@ -29,6 +29,7 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     private lateinit var taskAdapter: TaskListAdapter
+
     private lateinit var tvTotalTasks: TextView
     private lateinit var tvPendingCount: TextView
     private lateinit var tvInProgressCount: TextView
@@ -36,16 +37,37 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
     private lateinit var tvCancelledCount: TextView
     private lateinit var spFilterStatus: Spinner
 
-    private var allTasksList: List<Task> = emptyList()
-    private val filterOptions = arrayOf("TODAS", "PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED")
+    private val filterOptions = arrayOf(
+        "TODAS",
+        "PENDING",
+        "IN_PROGRESS",
+        "COMPLETED",
+        "CANCELLED"
+    )
+
+    private var firstOpening = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
         enableEdgeToEdge()
         setContentView(R.layout.activity_task_list)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
+
+        ViewCompat.setOnApplyWindowInsetsListener(
+            findViewById(R.id.main)
+        ) { v, insets ->
+
+            val systemBars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars()
+            )
+
+            v.setPadding(
+                systemBars.left,
+                systemBars.top,
+                systemBars.right,
+                systemBars.bottom
+            )
+
             insets
         }
 
@@ -54,56 +76,94 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
         tvInProgressCount = findViewById(R.id.tvInProgressCount_List)
         tvCompletedCount = findViewById(R.id.tvCompletedCount_List)
         tvCancelledCount = findViewById(R.id.tvCancelledCount_List)
+
         spFilterStatus = findViewById(R.id.spFilterStatus_List)
 
-        setupFilterSpinner()
+        val recycler = findViewById<RecyclerView>(
+            R.id.rvTasks_List
+        )
 
-        val recycler = findViewById<RecyclerView>(R.id.rvTasks_List)
-        taskAdapter = TaskListAdapter(emptyList(), this)
-        recycler.layoutManager = LinearLayoutManager(applicationContext)
+        taskAdapter = TaskListAdapter(
+            emptyList(),
+            this
+        )
+
+        recycler.layoutManager = LinearLayoutManager(this)
         recycler.adapter = taskAdapter
 
+        setupFilterSpinner()
         observeViewModel()
     }
 
+    override fun onResume() {
+        super.onResume()
+
+        if (firstOpening) {
+            firstOpening = false
+        } else {
+            taskViewModel.refreshData()
+        }
+    }
+
     private fun setupFilterSpinner() {
+
         val filterAdapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_item,
             filterOptions
         )
-        filterAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+
+        filterAdapter.setDropDownViewResource(
+            android.R.layout.simple_spinner_dropdown_item
+        )
+
         spFilterStatus.adapter = filterAdapter
 
-        spFilterStatus.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                applyCurrentFilter()
+        spFilterStatus.onItemSelectedListener =
+            object : AdapterView.OnItemSelectedListener {
+
+                override fun onItemSelected(
+                    parent: AdapterView<*>?,
+                    view: View?,
+                    position: Int,
+                    id: Long
+                ) {
+
+                    val selectedFilter =
+                        filterOptions[position]
+
+                    taskViewModel.filterTasksByStatus(
+                        selectedFilter
+                    )
+                }
+
+                override fun onNothingSelected(
+                    parent: AdapterView<*>?
+                ) {
+                }
             }
-
-            override fun onNothingSelected(parent: AdapterView<*>?) {}
-        }
-    }
-
-    private fun applyCurrentFilter() {
-        val selectedFilter = filterOptions[spFilterStatus.selectedItemPosition]
-        val filtered = if (selectedFilter == "TODAS") {
-            allTasksList
-        } else {
-            allTasksList.filter { it.status.name.equals(selectedFilter, ignoreCase = true) }
-        }
-        taskAdapter.updateTasks(filtered)
     }
 
     private fun observeViewModel() {
-        val progressDialog = util.showProgressDialog(this, getString(R.string.TextLoading))
+
+        val progressDialog = util.showProgressDialog(
+            this,
+            getString(R.string.TextLoading)
+        )
+
         var isFirstLoad = true
 
         lifecycleScope.launch {
+
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+
                 launch {
+
                     taskViewModel.tasks.collect { tasks ->
-                        allTasksList = tasks
-                        applyCurrentFilter()
+
+                        // La lista ya viene filtrada desde la API.
+                        taskAdapter.updateTasks(tasks)
+
                         if (isFirstLoad) {
                             isFirstLoad = false
                             progressDialog.dismiss()
@@ -112,13 +172,25 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
                 }
 
                 launch {
+
                     taskViewModel.taskMetrics.collect { metrics ->
+
                         if (metrics != null) {
-                            tvTotalTasks.text = "Total: ${metrics.totalTasks}"
-                            tvPendingCount.text = "Pending: ${metrics.pendingCount}"
-                            tvInProgressCount.text = "In Progress: ${metrics.inProgressCount}"
-                            tvCompletedCount.text = "Completed: ${metrics.completedCount}"
-                            tvCancelledCount.text = "Cancelled: ${metrics.cancelledCount}"
+
+                            tvTotalTasks.text =
+                                "Total: ${metrics.totalTasks}"
+
+                            tvPendingCount.text =
+                                "Pending: ${metrics.pendingCount}"
+
+                            tvInProgressCount.text =
+                                "In Progress: ${metrics.inProgressCount}"
+
+                            tvCompletedCount.text =
+                                "Completed: ${metrics.completedCount}"
+
+                            tvCancelledCount.text =
+                                "Cancelled: ${metrics.cancelledCount}"
                         }
                     }
                 }
@@ -127,6 +199,7 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     override fun onItemClick(task: Task) {
+
         util.openActivity(
             this,
             TaskActivity::class.java,
