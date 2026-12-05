@@ -37,7 +37,7 @@ class LocalDateAdapter : TypeAdapter<LocalDate>() {
 }
 
 class LocalDateTimeAdapter : TypeAdapter<LocalDateTime>() {
-    private val formatter = DateTimeFormatter.ISO_LOCAL_DATE_TIME
+    private val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss")
 
     override fun write(out: JsonWriter?, value: LocalDateTime?) {
         if (value == null) {
@@ -54,25 +54,25 @@ class LocalDateTimeAdapter : TypeAdapter<LocalDateTime>() {
         }
         val dateTimeStr = reader.nextString()
         return if (dateTimeStr.isNullOrBlank()) null else try {
-            LocalDateTime.parse(dateTimeStr, formatter)
-        } catch (e: Exception) {
             LocalDateTime.parse(dateTimeStr)
+        } catch (e: Exception) {
+            LocalDateTime.parse(dateTimeStr.substring(0, 19))
         }
     }
 }
 
 object RetrofitClient {
 
-    private const val BASE_URL = "https://apiproduct-d4aefnf0h9gscvc4.eastus-01.azurewebsites.net/"
+    private const val BASE_URL = "https://taskmanager-api-movil-cafre0g5hedqhmb3.eastus-01.azurewebsites.net/"
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BODY
+        level = HttpLoggingInterceptor.Level.BASIC
     }
 
     private val okHttpClient = OkHttpClient.Builder()
         .addInterceptor(loggingInterceptor)
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(30, TimeUnit.SECONDS)
+        .connectTimeout(60, TimeUnit.SECONDS)
+        .readTimeout(60, TimeUnit.SECONDS)
         .build()
 
 
