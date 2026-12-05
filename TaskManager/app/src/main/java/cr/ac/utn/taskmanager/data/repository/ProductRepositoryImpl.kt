@@ -4,6 +4,9 @@ import cr.ac.utn.taskmanager.data.remote.ProductApiService
 import cr.ac.utn.taskmanager.domain.model.Product
 import cr.ac.utn.taskmanager.domain.repository.IProductRepository
 
+import cr.ac.utn.taskmanager.data.remote.getErrorMessage
+import kotlinx.coroutines.CancellationException
+
 class ProductRepositoryImpl(
     private val apiService: ProductApiService
 ) : IProductRepository {
@@ -11,12 +14,14 @@ class ProductRepositoryImpl(
     override suspend fun getProducts(): Result<List<Product>> {
         return try {
             val response = apiService.getProducts()
-            if (response.isSuccessful && response.body() != null) {
+            if (response.isSuccessful && response.body()?.data != null) {
                 val data = response.body()?.data ?: emptyList()
                 Result.success(data)
             } else {
-                Result.failure(Exception(response.message() ?: "Error fetching products"))
+                Result.failure(Exception(getErrorMessage(response)))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -25,11 +30,13 @@ class ProductRepositoryImpl(
     override suspend fun getProductById(id: Int): Result<Product?> {
         return try {
             val response = apiService.getProductById(id)
-            if (response.isSuccessful && response.body() != null) {
+            if (response.isSuccessful && response.body()?.data != null) {
                 Result.success(response.body()?.data)
             } else {
-                Result.failure(Exception(response.message() ?: "Error fetching product"))
+                Result.failure(Exception(getErrorMessage(response)))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -38,11 +45,13 @@ class ProductRepositoryImpl(
     override suspend fun createProduct(product: Product): Result<Product?> {
         return try {
             val response = apiService.createProduct(product)
-            if (response.isSuccessful && response.body() != null) {
+            if (response.isSuccessful && response.body()?.data != null) {
                 Result.success(response.body()?.data)
             } else {
-                Result.failure(Exception(response.message() ?: "Error creating product"))
+                Result.failure(Exception(getErrorMessage(response)))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -51,11 +60,13 @@ class ProductRepositoryImpl(
     override suspend fun updateProduct(id: Int, product: Product): Result<Product?> {
         return try {
             val response = apiService.updateProduct(id, product)
-            if (response.isSuccessful && response.body() != null) {
+            if (response.isSuccessful && response.body()?.data != null) {
                 Result.success(response.body()?.data)
             } else {
-                Result.failure(Exception(response.message() ?: "Error updating product"))
+                Result.failure(Exception(getErrorMessage(response)))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -67,8 +78,10 @@ class ProductRepositoryImpl(
             if (response.isSuccessful) {
                 Result.success(true)
             } else {
-                Result.failure(Exception(response.message() ?: "Error deleting product"))
+                Result.failure(Exception(getErrorMessage(response)))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }

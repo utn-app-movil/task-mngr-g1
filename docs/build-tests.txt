@@ -1,0 +1,16 @@
+Initial build:
+e: TaskManager/app/src/main/java/cr/ac/utn/taskmanager/data/remote/RetrofitClient.kt:102:27 Unresolved reference 'PeopleApiService'.
+e: TaskManager/app/src/main/java/cr/ac/utn/taskmanager/data/remote/RetrofitClient.kt:103:25 Unresolved reference 'PeopleApiService'.
+e: TaskManager/app/src/main/java/cr/ac/utn/taskmanager/data/repository/PeopleRepositoryImpl.kt:7:29 Unresolved reference 'PeopleApiService'.
+e: TaskManager/app/src/main/java/cr/ac/utn/taskmanager/data/repository/ProductRepositoryImpl.kt:15:45 Unresolved reference 'data'.
+e: TaskManager/app/src/main/java/cr/ac/utn/taskmanager/data/repository/ProductRepositoryImpl.kt:29:49 Unresolved reference 'data'.
+e: TaskManager/app/src/main/java/cr/ac/utn/taskmanager/data/repository/ProductRepositoryImpl.kt:42:49 Unresolved reference 'data'.
+
+Final command: gradlew.bat assembleDebug testDebugUnitTest assembleDebugAndroidTest assembleRelease --offline
+> Task :app:createReleaseApkListingFileRedirect UP-TO-DATE
+
+BUILD SUCCESSFUL in 1m 16s
+124 actionable tasks: 23 executed, 101 up-to-date
+Configuration cache entry reused.
+cr.ac.utn.taskmanager.ExampleUnitTest: tests=1, failures=0, errors=0
+cr.ac.utn.taskmanager.TaskRemoteRepositoryTest: tests=7, failures=0, errors=0

@@ -1,0 +1,26 @@
+Test prefix: Pablo2219-Proyecto2-21fb59ef
+PASS: People catalog
+PASS: Products catalog
+PASS: Empty title rejected: VALIDATION_ERROR
+PASS: Create task
+Created parent ID: 21
+PASS: Server starts task in PENDING
+PASS: Read stored values and product
+PASS: Unknown assignee rejected
+PASS: Expired due date rejected
+PASS: Create own subtask
+Created child ID: 22
+PASS: Parent with subtask cannot be deleted
+PASS: Update fields and move to IN_PROGRESS
+PASS: Server records status history
+PASS: Backward status transition rejected
+PASS: Cancellation requires a reason
+PASS: Completion with open subtask rejected
+PASS: Explicit null removes parent and product
+PASS: Status filter
+PASS: Metrics totals
+PASS: Product stock unchanged
+PASS: Cleanup own task 22
+PASS: Deleted task 22 returns 404
+PASS: Cleanup own task 21
+PASS: Deleted task 21 returns 404

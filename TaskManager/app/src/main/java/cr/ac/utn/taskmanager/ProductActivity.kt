@@ -51,6 +51,13 @@ class ProductActivity : AppCompatActivity() {
         txtCantidad = findViewById(R.id.txtCantidad_Product)
         txtFotoPath = findViewById(R.id.txtFotoPath_Product)
 
+        title = "Products (read only)"
+        txtNombre.isEnabled = false
+        txtCategoria.isEnabled = false
+        txtPrecio.isEnabled = false
+        txtCantidad.isEnabled = false
+        txtFotoPath.isEnabled = false
+
         val btnSearch = findViewById<ImageButton>(R.id.btnSearch_Product)
 
         val productId = intent.getStringExtra(EXTRA_MESSAGE_ID)
@@ -76,7 +83,8 @@ class ProductActivity : AppCompatActivity() {
     }
 
     override fun onPrepareOptionsMenu(menu: Menu?): Boolean {
-        menu?.findItem(R.id.mnuDelete)?.isVisible = isEditMode
+        menu?.findItem(R.id.mnuSave)?.isVisible = false
+        menu?.findItem(R.id.mnuDelete)?.isVisible = false
         return super.onPrepareOptionsMenu(menu)
     }
 

@@ -1,11 +1,13 @@
 package cr.ac.utn.taskmanager
 
 import android.os.Bundle
+import android.app.AlertDialog
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -35,6 +37,7 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
     private lateinit var tvCompletedCount: TextView
     private lateinit var tvCancelledCount: TextView
     private lateinit var spFilterStatus: Spinner
+    private var progressDialog: AlertDialog? = null
 
     private var allTasksList: List<Task> = emptyList()
     private val filterOptions = arrayOf("TODAS", "PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED")
@@ -95,35 +98,52 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     private fun observeViewModel() {
-        val progressDialog = util.showProgressDialog(this, getString(R.string.TextLoading))
-        var isFirstLoad = true
-
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     taskViewModel.tasks.collect { tasks ->
                         allTasksList = tasks
                         applyCurrentFilter()
-                        if (isFirstLoad) {
-                            isFirstLoad = false
-                            progressDialog.dismiss()
-                        }
                     }
                 }
 
                 launch {
                     taskViewModel.taskMetrics.collect { metrics ->
-                        if (metrics != null) {
-                            tvTotalTasks.text = "Total: ${metrics.totalTasks}"
-                            tvPendingCount.text = "Pending: ${metrics.pendingCount}"
-                            tvInProgressCount.text = "In Progress: ${metrics.inProgressCount}"
-                            tvCompletedCount.text = "Completed: ${metrics.completedCount}"
-                            tvCancelledCount.text = "Cancelled: ${metrics.cancelledCount}"
+                        tvTotalTasks.text = "Total: ${metrics?.totalTasks ?: "-"}"
+                        tvPendingCount.text = "Pending: ${metrics?.pendingCount ?: "-"}"
+                        tvInProgressCount.text = "In Progress: ${metrics?.inProgressCount ?: "-"}"
+                        tvCompletedCount.text = "Completed: ${metrics?.completedCount ?: "-"}"
+                        tvCancelledCount.text = "Cancelled: ${metrics?.cancelledCount ?: "-"}"
+                    }
+                }
+                launch {
+                    taskViewModel.isLoading.collect { loading ->
+                        if (loading && progressDialog == null) {
+                            progressDialog = util.showProgressDialog(this@TaskListActivity, getString(R.string.TextLoading))
+                        } else if (!loading) {
+                            progressDialog?.dismiss()
+                            progressDialog = null
                         }
+                    }
+                }
+                launch {
+                    taskViewModel.errorMessage.collect { message ->
+                        if (message != null) Toast.makeText(this@TaskListActivity, message, Toast.LENGTH_LONG).show()
                     }
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        taskViewModel.loadTasks()
+    }
+
+    override fun onStop() {
+        progressDialog?.dismiss()
+        progressDialog = null
+        super.onStop()
     }
 
     override fun onItemClick(task: Task) {
