@@ -188,15 +188,6 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         priorityAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         spPriority.adapter = priorityAdapter
 
-        selectablePeople = util.loadPeopleFromAssets(this)
-        val assignAdapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_spinner_item,
-            selectablePeople
-        )
-        assignAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spAssignTo.adapter = assignAdapter
-
         spStatus.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 if (position >= 0 && position < availableStatusList.size) {
@@ -502,13 +493,21 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         }
 
         val id = txtId.text.toString().trim().toIntOrNull() ?: 0
-        val title = ""
+        val title = txtTitle.text.toString().trim()
         val description = txtDescription.text.toString().trim()
 
-        val selectedStatus = TaskStatus.COMPLETED
+        val selectedStatus = if (availableStatusList.isNotEmpty() && spStatus.selectedItemPosition in availableStatusList.indices) {
+            availableStatusList[spStatus.selectedItemPosition]
+        } else {
+            TaskStatus.PENDING
+        }
 
-        val selectedPriority = TaskPriority.CRITICAL
-        val selectedAssignee = "MArielos"
+        val selectedPriority = TaskPriority.entries[spPriority.selectedItemPosition]
+        val selectedAssignee = if (selectablePeople.isNotEmpty() && spAssignTo.selectedItemPosition in selectablePeople.indices) {
+            selectablePeople[spAssignTo.selectedItemPosition]
+        } else {
+            ""
+        }
         val notes = txtObservation.text.toString().trim()
         val cancellationReason = txtCancellationReason.text.toString().trim()
 
@@ -537,7 +536,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
 
         val dueDate = util.parseStringToDateModern(
             tvDueDate.text.toString(),
-            "yyyy/MM/DD"
+            "dd/MM/yyyy"
         ) ?: LocalDate.now()
 
         val task = Task(

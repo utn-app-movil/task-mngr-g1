@@ -104,6 +104,7 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
                     taskViewModel.tasks.collect { tasks ->
                         allTasksList = tasks
                         applyCurrentFilter()
+                        taskViewModel.fetchMetrics()
                         if (isFirstLoad) {
                             isFirstLoad = false
                             progressDialog.dismiss()
