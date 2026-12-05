@@ -6,6 +6,7 @@ import com.google.gson.TypeAdapter
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
 import com.google.gson.stream.JsonWriter
+import cr.ac.utn.taskmanager.BuildConfig
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -19,11 +20,7 @@ class LocalDateAdapter : TypeAdapter<LocalDate>() {
     private val formatter = DateTimeFormatter.ISO_LOCAL_DATE
 
     override fun write(out: JsonWriter?, value: LocalDate?) {
-        if (value == null) {
-            out?.nullValue()
-        } else {
-            out?.value(value.format(formatter))
-        }
+        if (value == null) out?.nullValue() else out?.value(value.format(formatter))
     }
 
     override fun read(reader: JsonReader?): LocalDate? {
@@ -40,11 +37,7 @@ class LocalDateTimeAdapter : TypeAdapter<LocalDateTime>() {
     private val formatter = DateTimeFormatter.ISO_LOCAL_DATE_TIME
 
     override fun write(out: JsonWriter?, value: LocalDateTime?) {
-        if (value == null) {
-            out?.nullValue()
-        } else {
-            out?.value(value.format(formatter))
-        }
+        if (value == null) out?.nullValue() else out?.value(value.format(formatter))
     }
 
     override fun read(reader: JsonReader?): LocalDateTime? {
@@ -63,10 +56,14 @@ class LocalDateTimeAdapter : TypeAdapter<LocalDateTime>() {
 
 object RetrofitClient {
 
-    private const val BASE_URL = "https://apiproduct-d4aefnf0h9gscvc4.eastus-01.azurewebsites.net/"
+    private const val BASE_URL = "https://taskmanager-api-movil-cafre0g5hedqhmb3.eastus-01.azurewebsites.net/"
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
-        level = HttpLoggingInterceptor.Level.BODY
+        level = if (BuildConfig.DEBUG) {
+            HttpLoggingInterceptor.Level.BODY
+        } else {
+            HttpLoggingInterceptor.Level.NONE
+        }
     }
 
     private val okHttpClient = OkHttpClient.Builder()
@@ -74,7 +71,6 @@ object RetrofitClient {
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .build()
-
 
     private val gson: Gson by lazy {
         GsonBuilder()
