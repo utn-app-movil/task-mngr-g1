@@ -42,4 +42,17 @@
     <string name="TextPrecio">Price</string>
     <string name="TextCantidad">Quantity</string>
     <string name="TextFotoPath">Photo / Image Path</string>
+    <string name="TextInvalidId">Enter a valid numeric ID.</string>
+    <string name="TextParentTask">Parent task (optional)</string>
+    <string name="TextParentTaskNone">None (Main task)</string>
+    <string name="TextRequiredProduct">Required product / supply</string>
+    <string name="TextProductNone">None</string>
+    <string name="TextCancellationReason">Cancellation reason</string>
+    <string name="TextCancellationReasonHint">Enter the cancellation reason</string>
+    <string name="TextAutoIncrement">Auto-incremental</string>
+    <string name="TextIncompleteData">Incomplete data.</string>
+    <string name="TextTaskReadOnly">The task is completed or cancelled and cannot be modified.</string>
+    <string name="TextProductNoStock">The product \"%1$s\" has no stock available.</string>
+    <string name="TextStatusChangeDate">Last status change: %1$s</string>
+    <string name="TextTaskCreated">Saved successfully. Assigned ID: %1$d</string>
 </resources>

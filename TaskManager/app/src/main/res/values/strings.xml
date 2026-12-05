@@ -40,4 +40,19 @@
     <string name="TextPrecio">Precio</string>
     <string name="TextCantidad">Cantidad</string>
     <string name="TextFotoPath">Ruta de Foto / Imagen</string>
+    <string name="TextInvalidId">Ingrese un ID numérico válido.</string>
+    <string name="TextParentTask">Tarea Padre (Opcional)</string>
+    <string name="TextParentTaskNone">Ninguna (Tarea Principal)</string>
+    <string name="TextRequiredProduct">Producto / Insumo Requerido</string>
+    <string name="TextProductNone">Ninguno</string>
+    <string name="TextCancellationReason">Razón de Cancelación</string>
+    <string name="TextCancellationReasonHint">Indique la razón de la cancelación</string>
+    <string name="TextAutoIncrement">Auto-incremental</string>
+    <string name="TextIncompleteData">Datos incompletos.</string>
+    <string name="TextTaskReadOnly">La tarea está completada o cancelada y no se puede modificar.</string>
+    <string name="TextProductNoStock">El producto \"%1$s\" no tiene stock disponible.</string>
+    <string name="TextStatusChangeDate">Último cambio de estado: %1$s</string>
+    <string name="TextTaskCreated">La información se guardó con éxito. ID asignado: %1$d</string>
+    <string name="TextParentOption" translatable="false">ID %1$d: %2$s</string>
+    <string name="TextProductOption" translatable="false">%1$s (Stock: %2$d)</string>
 </resources>
