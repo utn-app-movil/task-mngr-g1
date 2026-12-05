@@ -35,4 +35,10 @@
     <string name="TextLoading">Loading data...</string>
     <string name="TextSaving">Saving data...</string>
     <string name="TextDeleting">Deleting data...</string>
+    <string name="TextTaskNotEditable">A completed or cancelled task cannot be modified.</string>
+    <string name="TextInvalidStatusChange">This status change is not allowed.</string>
+    <string name="TextCancellationReasonRequired">You must enter the cancellation reason.</string>
+    <string name="TextDueDateExpired">The task cannot move to In progress because the due date has passed.</string>
+    <string name="TextNoParentTask">None (main task)</string>
+    <string name="TextLastStatusChange">Last status change: %1$s</string>
 </resources>

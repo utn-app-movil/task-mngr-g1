@@ -1,9 +1,12 @@
 package cr.ac.utn.taskmanager.domain.model
 
+
 import java.time.LocalDate
+import java.time.LocalDateTime
 
 data class Task(
-    val id: String,
+
+    val id: Int = 0,
     val title: String,
     val description: String,
     val dueDate: LocalDate,
@@ -11,5 +14,8 @@ data class Task(
     val status: TaskStatus,
     val assignedTo: String,
     val priority: TaskPriority,
-    val notes: String
+    val notes: String,
+    val parentTaskId: Int? = null,
+    val cancellationReason: String? = null,
+    val statusChangeDateTime: LocalDateTime? = null
 )
