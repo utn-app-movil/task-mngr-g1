@@ -17,6 +17,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import cr.ac.utn.taskmanager.domain.model.Task
+import cr.ac.utn.taskmanager.domain.model.TaskStatus
 import cr.ac.utn.taskmanager.util.EXTRA_MESSAGE_ID
 import cr.ac.utn.taskmanager.util.util
 import cr.ac.utn.taskmanager.viewmodel.TaskViewModel
@@ -66,6 +67,11 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
         observeViewModel()
     }
 
+    override fun onResume() {
+        super.onResume()
+        taskViewModel.refreshAll()
+    }
+
     private fun setupFilterSpinner() {
         val filterAdapter = ArrayAdapter(
             this,
@@ -94,6 +100,14 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
         taskAdapter.updateTasks(filtered)
     }
 
+    private fun updateMetricsFromList(tasks: List<Task>) {
+        tvTotalTasks.text = "Total: ${tasks.size}"
+        tvPendingCount.text = "Pending: ${tasks.count { it.status == TaskStatus.PENDING }}"
+        tvInProgressCount.text = "In Progress: ${tasks.count { it.status == TaskStatus.IN_PROGRESS }}"
+        tvCompletedCount.text = "Completed: ${tasks.count { it.status == TaskStatus.COMPLETED }}"
+        tvCancelledCount.text = "Cancelled: ${tasks.count { it.status == TaskStatus.CANCELLED }}"
+    }
+
     private fun observeViewModel() {
         val progressDialog = util.showProgressDialog(this, getString(R.string.TextLoading))
         var isFirstLoad = true
@@ -103,6 +117,7 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
                 launch {
                     taskViewModel.tasks.collect { tasks ->
                         allTasksList = tasks
+                        updateMetricsFromList(tasks)
                         applyCurrentFilter()
                         if (isFirstLoad) {
                             isFirstLoad = false

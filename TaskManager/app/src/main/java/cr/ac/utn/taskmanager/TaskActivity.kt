@@ -61,7 +61,10 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
     private var selectablePeople: List<String> = emptyList()
     private var eligibleParentsList: List<Task> = emptyList()
     private var availableProductsList: List<Product> = emptyList()
+    private var apiStatusList: List<TaskStatus> = TaskStatus.entries
     private var availableStatusList: List<TaskStatus> = emptyList()
+    private var availablePriorityList: List<TaskPriority> = TaskPriority.entries
+    private var currentEditingStatus: TaskStatus? = null
     private var currentParentTaskId: Int? = null
     private var currentProductId: Int? = null
 
@@ -105,6 +108,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         btnDueDate = findViewById(R.id.btnDueDate_Task)
 
         setupSpinners()
+        observeStatusesAndPriorities()
         observePeople()
         observeEligibleParents()
         observeProducts()
@@ -180,22 +184,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
     }
 
     private fun setupSpinners() {
-        val priorityAdapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_spinner_item,
-            TaskPriority.entries.toTypedArray()
-        )
-        priorityAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spPriority.adapter = priorityAdapter
-
-        selectablePeople = util.loadPeopleFromAssets(this)
-        val assignAdapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_spinner_item,
-            selectablePeople
-        )
-        assignAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spAssignTo.adapter = assignAdapter
+        updatePrioritySpinner(availablePriorityList)
 
         spStatus.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -215,6 +204,44 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         }
 
         updateStatusSpinner(null)
+    }
+
+    private fun observeStatusesAndPriorities() {
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    taskViewModel.statuses.collect { remoteStatuses ->
+                        if (remoteStatuses.isNotEmpty()) {
+                            apiStatusList = remoteStatuses
+                            updateStatusSpinner(currentEditingStatus)
+                        }
+                    }
+                }
+                launch {
+                    taskViewModel.priorities.collect { remotePriorities ->
+                        if (remotePriorities.isNotEmpty()) {
+                            val currentSelected = spPriority.selectedItem as? TaskPriority
+                            availablePriorityList = remotePriorities
+                            updatePrioritySpinner(availablePriorityList)
+                            if (currentSelected != null) {
+                                val idx = availablePriorityList.indexOf(currentSelected)
+                                if (idx >= 0) spPriority.setSelection(idx)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private fun updatePrioritySpinner(priorities: List<TaskPriority>) {
+        val priorityAdapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_spinner_item,
+            priorities
+        )
+        priorityAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        spPriority.adapter = priorityAdapter
     }
 
     private fun observePeople() {
@@ -237,7 +264,8 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
     }
 
     private fun updateStatusSpinner(currentStatus: TaskStatus?) {
-        availableStatusList = when {
+        currentEditingStatus = currentStatus
+        val allowed = when {
             !isEditMode || currentStatus == null -> {
                 listOf(TaskStatus.PENDING)
             }
@@ -258,6 +286,9 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
             }
         }
 
+        val filteredFromApi = apiStatusList.filter { it in allowed }
+        availableStatusList = filteredFromApi.ifEmpty { allowed }
+
         val statusAdapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_item,
@@ -275,11 +306,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
             spStatus.setSelection(0)
         }
 
-        if (currentStatus == TaskStatus.COMPLETED || currentStatus == TaskStatus.CANCELLED) {
-            spStatus.isEnabled = false
-        } else {
-            spStatus.isEnabled = true
-        }
+        spStatus.isEnabled = currentStatus != TaskStatus.COMPLETED && currentStatus != TaskStatus.CANCELLED
     }
 
     private fun observeEligibleParents() {
@@ -380,7 +407,10 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
                     txtDescription.setText(task.description)
 
                     updateStatusSpinner(task.status)
-                    spPriority.setSelection(task.priority.ordinal)
+                    val priorityIdx = availablePriorityList.indexOf(task.priority)
+                    if (priorityIdx >= 0) {
+                        spPriority.setSelection(priorityIdx)
+                    }
 
                     val assignIndex = selectablePeople.indexOf(task.assignedTo)
                     if (assignIndex >= 0) {
@@ -407,7 +437,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
                     dueYear = task.dueDate.year
 
                     if (task.statusChangeDateTime != null) {
-                        val formatter = DateTimeFormatter.ofPattern("yyyy/dd/MM HH:mm:ss")
+                        val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")
                         tvStatusChangeDate.text = "Último cambio de estado: ${task.statusChangeDateTime.format(formatter)}"
                     } else {
                         tvStatusChangeDate.text = ""
@@ -465,6 +495,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
     private fun cleanScreen() {
         resetDate()
         isEditMode = false
+        currentEditingStatus = null
         currentParentTaskId = null
         currentProductId = null
         txtId.isEnabled = true
@@ -474,10 +505,10 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         txtTitle.setText("")
         txtDescription.setText("")
         updateStatusSpinner(null)
-        spPriority.setSelection(0)
-        spAssignTo.setSelection(0)
-        spParentTask.setSelection(0)
-        spRequiredProduct.setSelection(0)
+        if (spPriority.count > 0) spPriority.setSelection(0)
+        if (spAssignTo.count > 0) spAssignTo.setSelection(0)
+        if (spParentTask.count > 0) spParentTask.setSelection(0)
+        if (spRequiredProduct.count > 0) spRequiredProduct.setSelection(0)
         txtObservation.setText("")
         txtCancellationReason.setText("")
         tvDueDate.text = ""
@@ -489,6 +520,9 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         return txtTitle.text.toString().trim().isNotBlank()
                 && txtDescription.text.toString().trim().isNotBlank()
                 && tvDueDate.text.toString().trim().isNotBlank()
+                && spStatus.selectedItem != null
+                && spPriority.selectedItem != null
+                && spAssignTo.selectedItem != null
     }
 
     private fun saveTask() {
@@ -502,15 +536,23 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         }
 
         val id = txtId.text.toString().trim().toIntOrNull() ?: 0
-        val title = ""
+        val title = txtTitle.text.toString().trim()
         val description = txtDescription.text.toString().trim()
-
-        val selectedStatus = TaskStatus.COMPLETED
-
-        val selectedPriority = TaskPriority.CRITICAL
-        val selectedAssignee = "MArielos"
+        val selectedStatus = (spStatus.selectedItem as? TaskStatus) ?: TaskStatus.PENDING
+        val selectedPriority = (spPriority.selectedItem as? TaskPriority) ?: TaskPriority.MEDIUM
+        val selectedAssignee = spAssignTo.selectedItem?.toString()?.trim().orEmpty()
         val notes = txtObservation.text.toString().trim()
         val cancellationReason = txtCancellationReason.text.toString().trim()
+
+        if (selectedStatus == TaskStatus.CANCELLED && cancellationReason.isBlank()) {
+            txtCancellationReason.error = "Ingrese la razón de cancelación"
+            Toast.makeText(
+                this@TaskActivity,
+                "Debe ingresar una razón para cancelar la tarea",
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
 
         val parentSelectionIndex = spParentTask.selectedItemPosition
         val parentTaskId = if (parentSelectionIndex > 0 && parentSelectionIndex <= eligibleParentsList.size) {
@@ -535,10 +577,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
             return
         }
 
-        val dueDate = util.parseStringToDateModern(
-            tvDueDate.text.toString(),
-            "yyyy/MM/DD"
-        ) ?: LocalDate.now()
+        val dueDate = LocalDate.of(dueYear, dueMonth, dueDay)
 
         val task = Task(
             id = if (isEditMode) id else 0,

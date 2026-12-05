@@ -1,5 +1,6 @@
 package cr.ac.utn.taskmanager.data.repository
 
+import cr.ac.utn.taskmanager.data.remote.PeopleApiService
 import cr.ac.utn.taskmanager.domain.model.Person
 import cr.ac.utn.taskmanager.domain.repository.IPeopleRepository
 
@@ -14,7 +15,7 @@ class PeopleRepositoryImpl(
                 val data = response.body()?.data ?: emptyList()
                 Result.success(data)
             } else {
-                Result.failure(Exception(response.message() ?: "Error fetching people"))
+                Result.failure(Exception("Error al obtener personas: ${response.code()}"))
             }
         } catch (e: Exception) {
             Result.failure(e)
@@ -27,7 +28,7 @@ class PeopleRepositoryImpl(
             if (response.isSuccessful && response.body() != null) {
                 Result.success(response.body()?.data)
             } else {
-                Result.failure(Exception(response.message() ?: "Error fetching person"))
+                Result.failure(Exception("Error al obtener persona ($id): ${response.code()}"))
             }
         } catch (e: Exception) {
             Result.failure(e)

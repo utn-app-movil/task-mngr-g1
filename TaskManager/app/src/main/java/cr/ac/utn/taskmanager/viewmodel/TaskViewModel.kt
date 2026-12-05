@@ -6,15 +6,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import cr.ac.utn.taskmanager.TaskManagerApp
+import cr.ac.utn.taskmanager.data.remote.RetrofitClient
 import cr.ac.utn.taskmanager.domain.model.Task
 import cr.ac.utn.taskmanager.domain.model.TaskMetrics
+import cr.ac.utn.taskmanager.domain.model.TaskPriority
 import cr.ac.utn.taskmanager.domain.model.TaskStatus
 import cr.ac.utn.taskmanager.domain.repository.ITaskRepository
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -23,27 +23,75 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository: ITaskRepository = (application as TaskManagerApp).taskRepository
 
-    private val _currentStatusFilter = MutableStateFlow<String?>(null)
+    private val _tasks = MutableStateFlow<List<Task>>(emptyList())
+    val tasks: StateFlow<List<Task>> = _tasks.asStateFlow()
 
-    val tasks: StateFlow<List<Task>> = repository.getTasks()
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000),
-            emptyList()
-        )
-
-    val eligibleParentTasks: StateFlow<List<Task>> = repository.getEligibleParentTasks()
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000),
-            emptyList()
-        )
+    private val _eligibleParentTasks = MutableStateFlow<List<Task>>(emptyList())
+    val eligibleParentTasks: StateFlow<List<Task>> = _eligibleParentTasks.asStateFlow()
 
     private val _taskMetrics = MutableStateFlow<TaskMetrics?>(null)
     val taskMetrics: StateFlow<TaskMetrics?> = _taskMetrics.asStateFlow()
 
+    private val _statuses = MutableStateFlow<List<TaskStatus>>(TaskStatus.entries)
+    val statuses: StateFlow<List<TaskStatus>> = _statuses.asStateFlow()
+
+    private val _priorities = MutableStateFlow<List<TaskPriority>>(TaskPriority.entries)
+    val priorities: StateFlow<List<TaskPriority>> = _priorities.asStateFlow()
+
     init {
+        refreshAll()
+    }
+
+    fun refreshAll() {
+        loadTasks()
         fetchMetrics()
+        fetchCatalogs()
+    }
+
+    fun loadTasks() {
+        viewModelScope.launch {
+            repository.getTasks().collect { list ->
+                _tasks.value = list
+                _eligibleParentTasks.value = list.filter {
+                    (it.parentTaskId == null || it.parentTaskId == 0) &&
+                            (it.status == TaskStatus.PENDING || it.status == TaskStatus.IN_PROGRESS)
+                }
+            }
+        }
+    }
+
+    private fun fetchCatalogs() {
+        viewModelScope.launch {
+            try {
+                val statusResponse = RetrofitClient.taskApiService.getStatuses()
+                if (statusResponse.isSuccessful) {
+                    val rawStatuses = statusResponse.body()?.data.orEmpty()
+                    val parsedStatuses = rawStatuses.mapNotNull { value ->
+                        TaskStatus.entries.firstOrNull { it.name.equals(value.trim(), ignoreCase = true) }
+                    }
+                    if (parsedStatuses.isNotEmpty()) {
+                        _statuses.value = parsedStatuses
+                    }
+                }
+            } catch (_: Exception) {
+                // Mantiene respaldo local TaskStatus.entries si el endpoint no responde
+            }
+
+            try {
+                val priorityResponse = RetrofitClient.taskApiService.getPriorities()
+                if (priorityResponse.isSuccessful) {
+                    val rawPriorities = priorityResponse.body()?.data.orEmpty()
+                    val parsedPriorities = rawPriorities.mapNotNull { value ->
+                        TaskPriority.entries.firstOrNull { it.name.equals(value.trim(), ignoreCase = true) }
+                    }
+                    if (parsedPriorities.isNotEmpty()) {
+                        _priorities.value = parsedPriorities
+                    }
+                }
+            } catch (_: Exception) {
+                // Mantiene respaldo local TaskPriority.entries si el endpoint no responde
+            }
+        }
     }
 
     fun fetchMetrics() {
@@ -62,7 +110,7 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun calculateLocalMetrics() {
-        val currentTasks = tasks.value
+        val currentTasks = _tasks.value
         val pending = currentTasks.count { it.status == TaskStatus.PENDING }
         val inProgress = currentTasks.count { it.status == TaskStatus.IN_PROGRESS }
         val completed = currentTasks.count { it.status == TaskStatus.COMPLETED }
@@ -85,13 +133,13 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val taskToInsert = task.copy(
                     id = 0,
-                    status = TaskStatus.COMPLETED,
+                    status = TaskStatus.PENDING,
                     creationDate = LocalDate.now(),
                     statusChangeDateTime = LocalDateTime.now()
                 )
 
                 val insertedId = repository.addTask(taskToInsert)
-                fetchMetrics()
+                refreshAll()
                 onResult(true, null, insertedId)
             } catch (e: Exception) {
                 onResult(false, e.message ?: "Error al guardar tarea", 0L)
@@ -142,7 +190,7 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
                 )
 
                 repository.updateTask(taskToUpdate)
-                fetchMetrics()
+                refreshAll()
                 onResult(true, null)
             } catch (e: Exception) {
                 onResult(false, e.message ?: "Error al actualizar tarea")
@@ -160,7 +208,7 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
                 }
 
                 repository.deleteTask(id)
-                fetchMetrics()
+                refreshAll()
                 onResult(true, null)
             } catch (e: Exception) {
                 onResult(false, e.message ?: "Error al eliminar tarea")
