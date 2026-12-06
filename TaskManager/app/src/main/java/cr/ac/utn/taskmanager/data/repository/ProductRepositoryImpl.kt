@@ -12,7 +12,7 @@ class ProductRepositoryImpl(
         return try {
             val response = apiService.getProducts()
             if (response.isSuccessful && response.body() != null) {
-                val data = response.body()?.data ?: emptyList()
+                val data = response.body()?.datas ?: emptyList()
                 Result.success(data)
             } else {
                 Result.failure(Exception(response.message() ?: "Error fetching products"))
@@ -26,7 +26,7 @@ class ProductRepositoryImpl(
         return try {
             val response = apiService.getProductById(id)
             if (response.isSuccessful && response.body() != null) {
-                Result.success(response.body()?.data)
+                Result.success(response.body()?.datas)
             } else {
                 Result.failure(Exception(response.message() ?: "Error fetching product"))
             }
@@ -39,7 +39,7 @@ class ProductRepositoryImpl(
         return try {
             val response = apiService.createProduct(product)
             if (response.isSuccessful && response.body() != null) {
-                Result.success(response.body()?.data)
+                Result.success(response.body()?.datas)
             } else {
                 Result.failure(Exception(response.message() ?: "Error creating product"))
             }
@@ -52,7 +52,7 @@ class ProductRepositoryImpl(
         return try {
             val response = apiService.updateProduct(id, product)
             if (response.isSuccessful && response.body() != null) {
-                Result.success(response.body()?.data)
+                Result.success(response.body()?.datas)
             } else {
                 Result.failure(Exception(response.message() ?: "Error updating product"))
             }
