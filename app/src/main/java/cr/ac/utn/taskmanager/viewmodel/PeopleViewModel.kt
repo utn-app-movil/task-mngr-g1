@@ -8,7 +8,6 @@ import androidx.lifecycle.viewModelScope
 import cr.ac.utn.taskmanager.TaskManagerApp
 import cr.ac.utn.taskmanager.domain.model.Person
 import cr.ac.utn.taskmanager.domain.repository.IPeopleRepository
-import cr.ac.utn.taskmanager.util.util
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -29,22 +28,9 @@ class PeopleViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             val result = repository.getPeople()
             result.onSuccess { personList ->
-                if (personList.isNotEmpty()) {
-                    _people.value = personList
-                } else {
-                    loadFallbackPeople()
-                }
+                _people.value = personList
             }.onFailure {
-                loadFallbackPeople()
-            }
-        }
-    }
-
-    private fun loadFallbackPeople() {
-        val fallbackNames = util.loadPeopleFromAssets(getApplication())
-        if (fallbackNames.isNotEmpty()) {
-            _people.value = fallbackNames.mapIndexed { index, name ->
-                Person(id = index + 1, name = name)
+                _people.value = emptyList()
             }
         }
     }
