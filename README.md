@@ -1,32 +1,26 @@
 # task-mngr-g1
 
-## 🛠️ Evidencias de Solución de Problemas y Modificaciones
+## Evidencias de solucion de problemas y modificaciones
 
-A continuación, se documentan las mejoras y la resolución de problemas (debugging) implementadas para cumplir con los objetivos del Proyecto 2:
+Para este proyecto 2 me toco hacer varios arreglos para que todo funcionara bien con el api de produccion. Aqui dejo documentado lo que fui encontrando (y depurando) y como lo solucione:
 
-### 1. Refactorización Estructural del Proyecto
-- **Problema:** El proyecto original de Android estaba encapsulado dentro de una subcarpeta (`TaskManager/`), lo cual impedía que Android Studio y Gradle detectaran correctamente el módulo `:app` en el directorio raíz. Al correr el proyecto, fallaba porque no se encontraba un entorno válido.
-- **Solución:** Se realizó una limpieza moviendo todos los archivos de configuración de Gradle y la carpeta `app/` a la raíz del repositorio. Se eliminaron los directorios duplicados.
+### 1. Problema con la estructura del proyecto
+Al inicio me di cuenta que el proyecto no me compilaba porque todo el codigo de android estaba metido dentro de una subcarpeta llamada "TaskManager". Gradle y Android Studio no lo reconocian bien asi. 
+Lo que hice fue mover todos los archivos de configuracion y la carpeta app a la raiz del repositorio y borrar lo duplicado. Ya con eso compilo bien.
 
-### 2. Corrección del Modelo `ApiResponse` (Debugging JSON)
-- **Problema:** El modelo `ApiResponse.kt` estaba esperando una propiedad llamada `datas: T?`, pero tras realizar consultas manuales a la API en producción (usando cURL y PowerShell para inspeccionar el Swagger), el backend retornaba la propiedad como `"data"`.
-- **Solución:** Se modificó la clase genérica `ApiResponse` para mapear `val data: T?` y se corrigieron todos los repositorios (`TaskRemoteRepository`, `ProductRepositoryImpl`, `PeopleRepositoryImpl`) para extraer los datos correctamente.
+### 2. Error con el ApiResponse (Debugging)
+Estuve un buen rato pegado porque no me cargaban las tareas. Haciendo pruebas manuales al api me fije en el JSON que devolvia el backend y vi que el modelo `ApiResponse.kt` estaba esperando una variable llamada `datas`, pero el api de produccion en realidad mandaba `data`.
+Corregi el modelo para que dijera `val data: T?` y actualize los repositorios (TaskRemoteRepository, ProductRepositoryImpl, PeopleRepositoryImpl) para que mapearan bien el json.
 
-### 3. Inyección de Dependencias y Arquitectura
-- **Problema:** La clase `TaskManagerApp` (encargada de proveer instancias perezosas `by lazy` al resto de la app) no tenía declarado ni instanciado el `PeopleRepositoryImpl`. Esto causaba un fallo al intentar inyectar dependencias en el ViewModel.
-- **Solución:** Se añadió explícitamente `val peopleRepository: IPeopleRepository by lazy { PeopleRepositoryImpl(RetrofitClient.peopleApiService) }` en la aplicación base.
+### 3. Faltaba instanciar un repositorio
+La app se me cerraba de golpe al intentar cargar los asignados porque en `TaskManagerApp.kt` nunca se declaro el `PeopleRepositoryImpl`. 
+Ahi tuve que agregar un `by lazy` para inicializar el peopleRepository pasandole el RetrofitClient correspondiente, porque sino el viewmodel se quedaba nulo.
 
-### 4. Actualización de URL en el `RetrofitClient`
-- **Problema:** La constante `BASE_URL` apuntaba a una instancia inactiva (`apiproduct-d4...`).
-- **Solución:** Se actualizó la constante `BASE_URL` para utilizar el dominio de producción requerido: `https://taskmanager-api-movil-cafre0g5hedqhmb3.eastus-01.azurewebsites.net/`.
+### 4. URL de produccion
+El proyecto apuntaba a una URL vieja que ya no servia (apiproduct...). Actualice el `BASE_URL` en el RetrofitClient para poner la correcta que venia en las instrucciones (taskmanager-api-movil...).
 
-### 5. Integración Funcional en `TaskActivity` y `TaskListActivity`
-- **Dropdown List Dinámico:**
-  - Se eliminó la lectura estática del archivo `assets/people.json`.
-  - El listado de Personas (`AssignTo`) ahora es asíncrono. El `PeopleViewModel` solicita la información mediante el `PeopleApiService` hacia el endpoint `/api/people` y notifica a la UI.
-- **Lista de Tareas (TaskList):**
-  - **Métricas:** El endpoint `GET /api/tasks/metrics` ahora infla exitosamente los TextViews en la parte superior (Total, Pending, In Progress, Completed, Cancelled).
-  - **Filtro Funcional:** Se verificó el funcionamiento del `Spinner` de filtro en la pantalla principal. Cuando un estado cambia (ej. "IN_PROGRESS"), la lista iterativa se reduce dinámicamente y el `TaskListAdapter` se actualiza.
+### 5. Dropdowns y lista de tareas
+- **Dropdown AssignTo:** Ya quite la lectura del archivo `people.json` de los assets (y tambien borre el archivo del proyecto). Ahora el `PeopleViewModel` hace la peticion asincrona al endpoint `/api/people` y con eso se llena el spinner directamente.
+- **TaskList:** Revise que la pantalla de TaskList estuviera pegandose bien a `api/tasks/metrics` y ya actualiza bien los textos de arriba (Total, pending, in progress, etc). Tambien estuve probando el filtro por status y vi que la lista se recarga correctamente dependiendo de lo que seleccione en el spinner.
 
-### 📝 Notas Finales
-El ambiente ahora está listo para un uso estable, consumiendo datos 100% remotos. La aplicación está lista para producción.
+Con todo esto ya deje la app funcional conectada 100% al api remoto.
