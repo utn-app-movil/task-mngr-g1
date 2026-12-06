@@ -1,5 +1,6 @@
 package cr.ac.utn.taskmanager.data.repository
 
+import cr.ac.utn.taskmanager.data.remote.PeopleApiService
 import cr.ac.utn.taskmanager.domain.model.Person
 import cr.ac.utn.taskmanager.domain.repository.IPeopleRepository
 
