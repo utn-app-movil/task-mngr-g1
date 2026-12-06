@@ -13,25 +13,33 @@ import retrofit2.http.Query
 
 interface TaskApiService {
 
-    @GET("")
+    // Catalog routes require confirmation against the deployed Swagger contract.
+    @GET("api/tasks/statuses")
+    suspend fun getStatuses(): Response<ApiResponse<List<String>>>
+
+    @GET("api/tasks/priorities")
+    suspend fun getPriorities(): Response<ApiResponse<List<String>>>
+
+
+    @GET("api/tasks")
     suspend fun getTasks(@Query("status") status: String? = null): Response<ApiResponse<List<Task>>>
 
-    @GET("")
+    @GET("api/tasks/{id}")
     suspend fun getTaskById(@Path("id") id: Int): Response<ApiResponse<Task>>
 
 
-    @POST("")
+    @POST("api/tasks")
     suspend fun createTask(@Body task: Task): Response<ApiResponse<Task>>
 
-    @PUT("")
+    @PUT("api/tasks/{id}")
     suspend fun updateTask(
         @Path("id") id: Int,
         @Body task: Task
     ): Response<ApiResponse<Task>>
 
-    @DELETE("")
+    @DELETE("api/tasks/{id}")
     suspend fun deleteTask(@Path("id") id: Int): Response<ApiResponse<Any>>
 
-    @GET("")
+    @GET("api/tasks/metrics")
     suspend fun getTaskMetrics(): Response<ApiResponse<TaskMetrics>>
 }

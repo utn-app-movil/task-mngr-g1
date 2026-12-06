@@ -6,5 +6,5 @@ data class Product(
     val categoria: String = "",
     val precio: Double = 0.0,
     val cantidad: Int = 0,
-    val fotoPath: String = ""
+    val fotoPath: String? = null
 )
