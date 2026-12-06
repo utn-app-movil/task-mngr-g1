@@ -1,5 +1,6 @@
 package cr.ac.utn.taskmanager
 
+import android.R.attr.description
 import android.app.DatePickerDialog
 import android.os.Bundle
 import android.view.Menu
@@ -502,13 +503,17 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         }
 
         val id = txtId.text.toString().trim().toIntOrNull() ?: 0
-        val title = ""
-        val description = txtDescription.text.toString().trim()
+        val title = txtTitle.text.toString().trim()
 
-        val selectedStatus = TaskStatus.COMPLETED
+        val selectedStatus = availableStatusList.getOrNull(
+            spStatus.selectedItemPosition
+        ) ?: TaskStatus.PENDING
 
-        val selectedPriority = TaskPriority.CRITICAL
-        val selectedAssignee = "MArielos"
+        val selectedPriority = TaskPriority.entries.getOrNull(
+            spPriority.selectedItemPosition
+        ) ?: TaskPriority.MEDIUM
+
+        val selectedAssignee = spAssignTo.selectedItem?.toString().orEmpty()
         val notes = txtObservation.text.toString().trim()
         val cancellationReason = txtCancellationReason.text.toString().trim()
 
@@ -543,7 +548,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         val task = Task(
             id = if (isEditMode) id else 0,
             title = title,
-            description = description,
+            description = description.toString(),
             dueDate = dueDate,
             creationDate = LocalDate.now(),
             status = selectedStatus,
