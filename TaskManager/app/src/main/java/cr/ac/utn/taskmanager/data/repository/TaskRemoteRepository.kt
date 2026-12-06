@@ -21,7 +21,7 @@ class TaskRemoteRepository(
         try {
             val response = apiService.getTasks(statusFilter)
             if (response.isSuccessful && response.body() != null) {
-                emit(response.body()?.datas ?: emptyList())
+                emit(response.body()?.data ?: emptyList())
             } else {
                 emit(emptyList())
             }
@@ -34,7 +34,7 @@ class TaskRemoteRepository(
         try {
             val response = apiService.getTasks()
             if (response.isSuccessful && response.body() != null) {
-                val allTasks = response.body()?.datas ?: emptyList()
+                val allTasks = response.body()?.data ?: emptyList()
                 val eligible = allTasks.filter {
                     (it.parentTaskId == null || it.parentTaskId == 0) &&
                             (it.status == TaskStatus.PENDING || it.status == TaskStatus.IN_PROGRESS)
@@ -52,7 +52,7 @@ class TaskRemoteRepository(
         return try {
             val response = apiService.getTaskById(id)
             if (response.isSuccessful) {
-                response.body()?.datas
+                response.body()?.data
             } else {
                 null
             }
@@ -61,16 +61,24 @@ class TaskRemoteRepository(
         }
     }
 
+
     override suspend fun addTask(task: Task): Long {
         val response = apiService.createTask(task)
-        if (response.isSuccessful && response.body() != null) {
-            val created = response.body()?.datas
-            return created?.id?.toLong() ?: 1L
-        } else {
-            val errorMsg = parseErrorResponse(response)
-            throw Exception(errorMsg)
+
+        if (!response.isSuccessful) {
+            throw Exception(parseErrorResponse(response))
         }
+
+        val created = response.body()?.data
+            ?: throw Exception("El servidor no devolvió la tarea creada")
+
+        if (created.id <= 0) {
+            throw Exception("El servidor no devolvió un ID válido")
+        }
+
+        return created.id.toLong()
     }
+
 
     override suspend fun updateTask(task: Task) {
         val response = apiService.updateTask(task.id, task)
@@ -92,7 +100,7 @@ class TaskRemoteRepository(
         return try {
             val response = apiService.getTaskMetrics()
             if (response.isSuccessful) {
-                response.body()?.datas
+                response.body()?.data
             } else {
                 null
             }
