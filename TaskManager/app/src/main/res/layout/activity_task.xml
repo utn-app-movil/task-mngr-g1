@@ -14,7 +14,6 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- ID Search row -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -33,7 +32,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:ems="10"
-                android:inputType="text" />
+                android:inputType="number" />
 
             <ImageButton
                 android:id="@+id/btnSearch_Task"
@@ -43,7 +42,6 @@
                 app:srcCompat="@android:drawable/ic_menu_search" />
         </LinearLayout>
 
-        <!-- Tarea Padre (Subtarea) -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -56,7 +54,6 @@
             android:layout_width="match_parent"
             android:layout_height="48dp" />
 
-        <!-- Title -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -70,7 +67,6 @@
             android:layout_height="wrap_content"
             android:inputType="text" />
 
-        <!-- Description -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -82,9 +78,8 @@
             android:id="@+id/txtDescription_Task"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:inputType="text" />
+            android:inputType="textMultiLine" />
 
-        <!-- Due Date -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -114,7 +109,6 @@
                 app:srcCompat="@android:drawable/ic_menu_my_calendar" />
         </LinearLayout>
 
-        <!-- Status -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -127,7 +121,6 @@
             android:layout_width="match_parent"
             android:layout_height="48dp" />
 
-        <!-- Priority -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -140,7 +133,6 @@
             android:layout_width="match_parent"
             android:layout_height="48dp" />
 
-        <!-- Assign To (Selectable Spinner) -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -153,7 +145,6 @@
             android:layout_width="match_parent"
             android:layout_height="48dp" />
 
-        <!-- Producto / Insumo Requerido (Idea 1) -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -166,7 +157,6 @@
             android:layout_width="match_parent"
             android:layout_height="48dp" />
 
-        <!-- Cancellation Reason -->
         <TextView
             android:id="@+id/lblCancellationReason_Task"
             android:layout_width="wrap_content"
@@ -183,7 +173,6 @@
             android:hint="Indique la razón de la cancelación"
             android:inputType="text" />
 
-        <!-- Observation / Notes -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -198,15 +187,35 @@
             android:gravity="start|top"
             android:inputType="textMultiLine" />
 
-        <!-- Status Change Timestamp -->
         <TextView
             android:id="@+id/tvStatusChangeDate_Task"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:textColor="#555555"
             android:textSize="12sp"
             android:textStyle="italic" />
+
+        <Button
+            android:id="@+id/btnSaveTask"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/TextSave" />
+
+        <Button
+            android:id="@+id/btnDeleteTask"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/TextDelete" />
+
+        <Button
+            android:id="@+id/btnCancelTask"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="24dp"
+            android:text="@string/TextCancel" />
 
     </LinearLayout>
 </ScrollView>
