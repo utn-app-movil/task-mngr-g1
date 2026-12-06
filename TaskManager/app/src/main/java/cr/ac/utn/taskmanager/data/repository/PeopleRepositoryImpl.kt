@@ -2,7 +2,7 @@ package cr.ac.utn.taskmanager.data.repository
 
 import cr.ac.utn.taskmanager.domain.model.Person
 import cr.ac.utn.taskmanager.domain.repository.IPeopleRepository
-
+import cr.ac.utn.taskmanager.data.remote.PeopleApiService
 class PeopleRepositoryImpl(
     private val apiService: PeopleApiService
 ) : IPeopleRepository {
@@ -11,7 +11,7 @@ class PeopleRepositoryImpl(
         return try {
             val response = apiService.getPeople()
             if (response.isSuccessful && response.body() != null) {
-                val data = response.body()?.data ?: emptyList()
+                val data = response.body()?.datas?: emptyList()
                 Result.success(data)
             } else {
                 Result.failure(Exception(response.message() ?: "Error fetching people"))
@@ -25,7 +25,7 @@ class PeopleRepositoryImpl(
         return try {
             val response = apiService.getPersonById(id)
             if (response.isSuccessful && response.body() != null) {
-                Result.success(response.body()?.data)
+                Result.success(response.body()?.datas)
             } else {
                 Result.failure(Exception(response.message() ?: "Error fetching person"))
             }

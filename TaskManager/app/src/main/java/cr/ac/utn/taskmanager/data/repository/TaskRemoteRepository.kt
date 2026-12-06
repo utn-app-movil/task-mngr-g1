@@ -17,16 +17,27 @@ class TaskRemoteRepository(
 
     override fun getTasks(): Flow<List<Task>> = getTasksByStatus(null)
 
-    override fun getTasksByStatus(statusFilter: String?): Flow<List<Task>> = flow {
+    override fun getTasksByStatus(
+        statusFilter: String?
+    ): Flow<List<Task>> = flow {
         try {
             val response = apiService.getTasks(statusFilter)
-            if (response.isSuccessful && response.body() != null) {
-                emit(response.body()?.datas ?: emptyList())
-            } else {
-                emit(emptyList())
+
+            if (!response.isSuccessful) {
+                throw Exception(parseErrorResponse(response))
             }
-        } catch (e: Exception) {
-            emit(emptyList())
+
+            val tasks = response.body()?.datas
+                ?: throw Exception(
+                    "El servidor respondió sin la lista de tareas."
+                )
+
+            emit(tasks)
+        } catch (e: java.io.IOException) {
+            throw Exception(
+                "No se pudo actualizar la lista. Revise su conexión.",
+                e
+            )
         }
     }
 
@@ -49,27 +60,50 @@ class TaskRemoteRepository(
     }
 
     override suspend fun getById(id: Int): Task? {
-        return try {
+        try {
             val response = apiService.getTaskById(id)
-            if (response.isSuccessful) {
-                response.body()?.datas
-            } else {
-                null
+
+            if (response.code() == 404) {
+                return null
             }
-        } catch (e: Exception) {
-            null
+
+            if (!response.isSuccessful) {
+                throw Exception(parseErrorResponse(response))
+            }
+
+            return response.body()?.datas
+                ?: throw Exception(
+                    "El servidor respondió sin los datos de la tarea."
+                )
+        } catch (e: java.io.IOException) {
+            throw Exception(
+                "No se pudo conectar con el servidor. Revise su conexión.",
+                e
+            )
         }
     }
 
     override suspend fun addTask(task: Task): Long {
         val response = apiService.createTask(task)
-        if (response.isSuccessful && response.body() != null) {
-            val created = response.body()?.datas
-            return created?.id?.toLong() ?: 1L
-        } else {
-            val errorMsg = parseErrorResponse(response)
-            throw Exception(errorMsg)
+
+        if (!response.isSuccessful) {
+            throw Exception(parseErrorResponse(response))
         }
+
+        val createdTask = response.body()?.datas
+            ?: throw Exception(
+                "El servidor indicó éxito, pero no devolvió la tarea. " +
+                        "Consulte la lista antes de intentar crearla nuevamente."
+            )
+
+        if (createdTask.id <= 0) {
+            throw Exception(
+                "El servidor devolvió un ID inválido. " +
+                        "Consulte la lista antes de intentar crearla nuevamente."
+            )
+        }
+
+        return createdTask.id.toLong()
     }
 
     override suspend fun updateTask(task: Task) {

@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.LocalDateTime
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
 
 class TaskViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -25,12 +27,35 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _currentStatusFilter = MutableStateFlow<String?>(null)
 
-    val tasks: StateFlow<List<Task>> = repository.getTasks()
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5000),
-            emptyList()
-        )
+    private val _tasks = MutableStateFlow<List<Task>>(emptyList())
+    val tasks: StateFlow<List<Task>> = _tasks.asStateFlow()
+
+    private val _isLoading = MutableStateFlow(false)
+    val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
+
+    private val _errorMessage = MutableStateFlow<String?>(null)
+    val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
+
+    fun refreshTasks() {
+        if (_isLoading.value) return
+
+        _isLoading.value = true
+        _errorMessage.value = null
+
+        viewModelScope.launch {
+            try {
+                _tasks.value = repository.getTasks().first()
+                fetchMetrics()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _errorMessage.value =
+                    e.message ?: "No se pudo actualizar la lista."
+            } finally {
+                _isLoading.value = false
+            }
+        }
+    }
 
     val eligibleParentTasks: StateFlow<List<Task>> = repository.getEligibleParentTasks()
         .stateIn(
@@ -85,7 +110,7 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val taskToInsert = task.copy(
                     id = 0,
-                    status = TaskStatus.COMPLETED,
+                    status = TaskStatus.PENDING,
                     creationDate = LocalDate.now(),
                     statusChangeDateTime = LocalDateTime.now()
                 )
