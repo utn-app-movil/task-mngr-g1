@@ -26,6 +26,9 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
 
+    private val _productsLoaded = MutableStateFlow(false)
+    val productsLoaded = _productsLoaded.asStateFlow()
+
     init {
         loadProducts()
     }
@@ -34,9 +37,11 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             _isLoading.value = true
             _errorMessage.value = null
+            _productsLoaded.value = false
             val result = repository.getProducts()
             result.onSuccess { productList ->
                 _products.value = productList
+                _productsLoaded.value = true
             }.onFailure { exception ->
                 _errorMessage.value = exception.message ?: "Error loading products"
             }
