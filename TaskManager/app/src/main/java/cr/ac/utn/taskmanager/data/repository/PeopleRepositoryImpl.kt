@@ -1,5 +1,7 @@
 package cr.ac.utn.taskmanager.data.repository
 
+import cr.ac.utn.taskmanager.data.remote.PeopleApiService
+import kotlinx.coroutines.CancellationException
 import cr.ac.utn.taskmanager.domain.model.Person
 import cr.ac.utn.taskmanager.domain.repository.IPeopleRepository
 
@@ -16,6 +18,8 @@ class PeopleRepositoryImpl(
             } else {
                 Result.failure(Exception(response.message() ?: "Error fetching people"))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -29,6 +33,8 @@ class PeopleRepositoryImpl(
             } else {
                 Result.failure(Exception(response.message() ?: "Error fetching person"))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }

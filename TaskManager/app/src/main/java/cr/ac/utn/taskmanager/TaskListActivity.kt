@@ -6,6 +6,7 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -56,14 +57,18 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
         tvCancelledCount = findViewById(R.id.tvCancelledCount_List)
         spFilterStatus = findViewById(R.id.spFilterStatus_List)
 
-        setupFilterSpinner()
-
         val recycler = findViewById<RecyclerView>(R.id.rvTasks_List)
         taskAdapter = TaskListAdapter(emptyList(), this)
         recycler.layoutManager = LinearLayoutManager(applicationContext)
         recycler.adapter = taskAdapter
 
+        setupFilterSpinner()
         observeViewModel()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        taskViewModel.loadTasks()
     }
 
     private fun setupFilterSpinner() {
@@ -85,7 +90,7 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     private fun applyCurrentFilter() {
-        val selectedFilter = filterOptions[spFilterStatus.selectedItemPosition]
+        val selectedFilter = filterOptions.getOrNull(spFilterStatus.selectedItemPosition) ?: "TODAS"
         val filtered = if (selectedFilter == "TODAS") {
             allTasksList
         } else {
@@ -95,8 +100,6 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     private fun observeViewModel() {
-        val progressDialog = util.showProgressDialog(this, getString(R.string.TextLoading))
-        var isFirstLoad = true
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -104,13 +107,12 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
                     taskViewModel.tasks.collect { tasks ->
                         allTasksList = tasks
                         applyCurrentFilter()
-                        if (isFirstLoad) {
-                            isFirstLoad = false
-                            progressDialog.dismiss()
-                        }
                     }
                 }
 
+                launch {
+                    taskViewModel.errorMessage.collect { if (it != null) Toast.makeText(this@TaskListActivity, it, Toast.LENGTH_LONG).show() }
+                }
                 launch {
                     taskViewModel.taskMetrics.collect { metrics ->
                         if (metrics != null) {
@@ -119,6 +121,12 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
                             tvInProgressCount.text = "In Progress: ${metrics.inProgressCount}"
                             tvCompletedCount.text = "Completed: ${metrics.completedCount}"
                             tvCancelledCount.text = "Cancelled: ${metrics.cancelledCount}"
+                        } else {
+                            tvTotalTasks.text = "Total: -"
+                            tvPendingCount.text = "Pending: -"
+                            tvInProgressCount.text = "In Progress: -"
+                            tvCompletedCount.text = "Completed: -"
+                            tvCancelledCount.text = "Cancelled: -"
                         }
                     }
                 }
