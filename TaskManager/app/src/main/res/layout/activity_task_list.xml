@@ -26,7 +26,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Resumen de Métricas (Dashboard)"
+                android:text="@string/TextMetricsTitle"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
@@ -41,7 +41,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Total: 0"
+                    android:text="@string/TextMetricTotal"
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
@@ -50,7 +50,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Pending: 0"
+                    android:text="@string/TextMetricPending"
                     android:textColor="#E65100"
                     android:textSize="12sp" />
 
@@ -59,7 +59,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="In Progress: 0"
+                    android:text="@string/TextMetricInProgress"
                     android:textColor="#1976D2"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -75,7 +75,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Completed: 0"
+                    android:text="@string/TextMetricCompleted"
                     android:textColor="#2E7D32"
                     android:textSize="12sp" />
 
@@ -84,7 +84,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Cancelled: 0"
+                    android:text="@string/TextMetricCancelled"
                     android:textColor="#C62828"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -103,7 +103,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Filtrar por Estado: "
+            android:text="@string/TextFilterStatus"
             android:textStyle="bold" />
 
         <Spinner

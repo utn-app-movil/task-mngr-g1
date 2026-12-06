@@ -17,6 +17,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import cr.ac.utn.taskmanager.domain.model.Task
+import cr.ac.utn.taskmanager.domain.model.TaskStatus
 import cr.ac.utn.taskmanager.util.EXTRA_MESSAGE_ID
 import cr.ac.utn.taskmanager.util.util
 import cr.ac.utn.taskmanager.viewmodel.TaskViewModel
@@ -37,7 +38,6 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
     private lateinit var spFilterStatus: Spinner
 
     private var allTasksList: List<Task> = emptyList()
-    private val filterOptions = arrayOf("TODAS", "PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,7 +66,15 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
         observeViewModel()
     }
 
+    override fun onResume() {
+        super.onResume()
+        taskViewModel.loadTasks()
+    }
+
     private fun setupFilterSpinner() {
+        val filterOptions = mutableListOf(getString(R.string.TextFilterAll))
+        filterOptions.addAll(TaskStatus.entries.map { it.name })
+
         val filterAdapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_item,
@@ -85,11 +93,12 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     private fun applyCurrentFilter() {
-        val selectedFilter = filterOptions[spFilterStatus.selectedItemPosition]
-        val filtered = if (selectedFilter == "TODAS") {
+        val position = spFilterStatus.selectedItemPosition
+        val filtered = if (position <= 0) {
             allTasksList
         } else {
-            allTasksList.filter { it.status.name.equals(selectedFilter, ignoreCase = true) }
+            val selectedStatus = TaskStatus.entries[position - 1]
+            allTasksList.filter { it.status == selectedStatus }
         }
         taskAdapter.updateTasks(filtered)
     }
@@ -114,11 +123,11 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
                 launch {
                     taskViewModel.taskMetrics.collect { metrics ->
                         if (metrics != null) {
-                            tvTotalTasks.text = "Total: ${metrics.totalTasks}"
-                            tvPendingCount.text = "Pending: ${metrics.pendingCount}"
-                            tvInProgressCount.text = "In Progress: ${metrics.inProgressCount}"
-                            tvCompletedCount.text = "Completed: ${metrics.completedCount}"
-                            tvCancelledCount.text = "Cancelled: ${metrics.cancelledCount}"
+                            tvTotalTasks.text = "${getString(R.string.TextMetricTotal)} ${metrics.totalTasks}"
+                            tvPendingCount.text = "${getString(R.string.TextMetricPending)} ${metrics.pendingCount}"
+                            tvInProgressCount.text = "${getString(R.string.TextMetricInProgress)} ${metrics.inProgressCount}"
+                            tvCompletedCount.text = "${getString(R.string.TextMetricCompleted)} ${metrics.completedCount}"
+                            tvCancelledCount.text = "${getString(R.string.TextMetricCancelled)} ${metrics.cancelledCount}"
                         }
                     }
                 }

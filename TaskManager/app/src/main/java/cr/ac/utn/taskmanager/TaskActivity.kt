@@ -124,13 +124,18 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
             if (id != null && id > 0) {
                 searchTask(id)
             } else {
-                Toast.makeText(this, "Ingrese un ID numérico válido", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, getString(R.string.TextInvalidId), Toast.LENGTH_SHORT).show()
             }
         }
 
         btnDueDate.setOnClickListener {
             showDatePickerDialog()
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        taskViewModel.loadEligibleParentTasks()
     }
 
     override fun onDateSet(view: android.widget.DatePicker?, year: Int, month: Int, dayOfMonth: Int) {
@@ -289,7 +294,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
                     val currentEditingId = txtId.text.toString().trim().toIntOrNull() ?: 0
                     eligibleParentsList = parents.filter { it.id != currentEditingId }
 
-                    val parentOptions = mutableListOf("Ninguna (Tarea Principal)")
+                    val parentOptions = mutableListOf(getString(R.string.TextNoParentTask))
                     parentOptions.addAll(eligibleParentsList.map { "ID ${it.id}: ${it.title}" })
 
                     val parentAdapter = ArrayAdapter(
@@ -311,7 +316,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 productViewModel.products.collect { products ->
                     availableProductsList = products
-                    val productOptions = mutableListOf("Ninguno")
+                    val productOptions = mutableListOf(getString(R.string.TextNoProduct))
                     productOptions.addAll(products.map { "${it.nombre} (Stock: ${it.cantidad})" })
 
                     val productAdapter = ArrayAdapter(
@@ -407,8 +412,8 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
                     dueYear = task.dueDate.year
 
                     if (task.statusChangeDateTime != null) {
-                        val formatter = DateTimeFormatter.ofPattern("yyyy/dd/MM HH:mm:ss")
-                        tvStatusChangeDate.text = "Último cambio de estado: ${task.statusChangeDateTime.format(formatter)}"
+                        val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")
+                        tvStatusChangeDate.text = "${getString(R.string.TextStatusChangeDate)} ${task.statusChangeDateTime.format(formatter)}"
                     } else {
                         tvStatusChangeDate.text = ""
                     }
@@ -417,7 +422,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
                         setFormEnabled(false)
                         Toast.makeText(
                             this@TaskActivity,
-                            "La tarea está Finalizada/Cancelada y no se puede modificar",
+                            getString(R.string.TextTaskLocked),
                             Toast.LENGTH_LONG
                         ).show()
                     } else {
@@ -470,7 +475,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         txtId.isEnabled = true
         setFormEnabled(true)
         txtId.setText("")
-        txtId.setHint("Auto-incremental")
+        txtId.setHint(getString(R.string.TextAutoIncrement))
         txtTitle.setText("")
         txtDescription.setText("")
         updateStatusSpinner(null)
@@ -495,20 +500,24 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         if (!isValidationData()) {
             Toast.makeText(
                 this@TaskActivity,
-                "Datos incompletos",
+                getString(R.string.TextIncompleteData),
                 Toast.LENGTH_LONG
             ).show()
             return
         }
 
         val id = txtId.text.toString().trim().toIntOrNull() ?: 0
-        val title = ""
+        val title = txtTitle.text.toString().trim()
         val description = txtDescription.text.toString().trim()
 
-        val selectedStatus = TaskStatus.COMPLETED
+        val selectedStatus = if (spStatus.selectedItemPosition >= 0 && spStatus.selectedItemPosition < availableStatusList.size) {
+            availableStatusList[spStatus.selectedItemPosition]
+        } else {
+            TaskStatus.PENDING
+        }
 
-        val selectedPriority = TaskPriority.CRITICAL
-        val selectedAssignee = "MArielos"
+        val selectedPriority = spPriority.selectedItem as TaskPriority
+        val selectedAssignee = spAssignTo.selectedItem?.toString() ?: ""
         val notes = txtObservation.text.toString().trim()
         val cancellationReason = txtCancellationReason.text.toString().trim()
 
@@ -529,7 +538,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
         if (selectedProduct != null && selectedProduct.cantidad <= 0) {
             Toast.makeText(
                 this@TaskActivity,
-                "El producto '${selectedProduct.nombre}' no tiene stock disponible (Stock: 0)",
+                "${getString(R.string.TextProductNoStock)} ${selectedProduct.nombre}",
                 Toast.LENGTH_LONG
             ).show()
             return
@@ -537,7 +546,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
 
         val dueDate = util.parseStringToDateModern(
             tvDueDate.text.toString(),
-            "yyyy/MM/DD"
+            "dd/MM/yyyy"
         ) ?: LocalDate.now()
 
         val task = Task(
@@ -565,7 +574,7 @@ class TaskActivity : AppCompatActivity(), DatePickerDialog.OnDateSetListener {
                     cleanScreen()
                     Toast.makeText(
                         this@TaskActivity,
-                        "${getString(R.string.TextSaveSuccess)} ID asignado: $newId",
+                        "${getString(R.string.TextSaveSuccess)} ${getString(R.string.TextAssignedId)} $newId",
                         Toast.LENGTH_LONG
                     ).show()
                 } else {
