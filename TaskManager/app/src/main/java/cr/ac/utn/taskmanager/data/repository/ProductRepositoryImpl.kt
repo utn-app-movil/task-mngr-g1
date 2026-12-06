@@ -1,6 +1,7 @@
 package cr.ac.utn.taskmanager.data.repository
 
 import cr.ac.utn.taskmanager.data.remote.ProductApiService
+import kotlinx.coroutines.CancellationException
 import cr.ac.utn.taskmanager.domain.model.Product
 import cr.ac.utn.taskmanager.domain.repository.IProductRepository
 
@@ -17,6 +18,8 @@ class ProductRepositoryImpl(
             } else {
                 Result.failure(Exception(response.message() ?: "Error fetching products"))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -30,6 +33,8 @@ class ProductRepositoryImpl(
             } else {
                 Result.failure(Exception(response.message() ?: "Error fetching product"))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -43,6 +48,8 @@ class ProductRepositoryImpl(
             } else {
                 Result.failure(Exception(response.message() ?: "Error creating product"))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -56,6 +63,8 @@ class ProductRepositoryImpl(
             } else {
                 Result.failure(Exception(response.message() ?: "Error updating product"))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -69,6 +78,8 @@ class ProductRepositoryImpl(
             } else {
                 Result.failure(Exception(response.message() ?: "Error deleting product"))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }

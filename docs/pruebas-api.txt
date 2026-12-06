@@ -1,0 +1,17 @@
+Identificador de prueba: Mario-Proyecto2-35c9af95
+OK: Personas HTTP 200
+OK: Productos HTTP 200
+OK: /api/statuses no publicado (404)
+OK: /api/priorities no publicado (404)
+OK: /api/tasks/statuses no publicado (404)
+OK: /api/tasks/priorities no publicado (404)
+OK: Crear tarea propia
+ID temporal: 109
+OK: Consultar valores guardados
+OK: Actualizar prioridad y notas
+OK: Verificar actualización
+OK: Filtro PENDING
+OK: Métricas consistentes
+OK: Cancelación sin motivo rechazada
+OK: Eliminar únicamente tarea propia
+OK: Confirmar eliminación HTTP 404

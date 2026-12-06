@@ -1,0 +1,7 @@
+Downloading https://services.gradle.org/distributions/gradle-9.6.0-bin.zip
+
+Exception in thread "main" java.net.SocketException: Network is unreachable
+	at java.base/sun.nio.ch.Net.connect0(Native Method)
+	at java.base/sun.nio.ch.Net.connect(Net.java:601)
+
+No se alcanzó la fase de compilación. SDK Android no disponible en el entorno.

@@ -8,7 +8,6 @@ import androidx.lifecycle.viewModelScope
 import cr.ac.utn.taskmanager.TaskManagerApp
 import cr.ac.utn.taskmanager.domain.model.Person
 import cr.ac.utn.taskmanager.domain.repository.IPeopleRepository
-import cr.ac.utn.taskmanager.util.util
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,30 +20,19 @@ class PeopleViewModel(application: Application) : AndroidViewModel(application) 
     private val _people = MutableStateFlow<List<Person>>(emptyList())
     val people: StateFlow<List<Person>> = _people.asStateFlow()
 
+    private val _errorMessage = MutableStateFlow<String?>(null)
+    val errorMessage = _errorMessage.asStateFlow()
+
     init {
         loadPeople()
     }
 
     fun loadPeople() {
         viewModelScope.launch {
-            val result = repository.getPeople()
-            result.onSuccess { personList ->
-                if (personList.isNotEmpty()) {
-                    _people.value = personList
-                } else {
-                    loadFallbackPeople()
-                }
+            repository.getPeople().onSuccess {
+                _people.value = it
             }.onFailure {
-                loadFallbackPeople()
-            }
-        }
-    }
-
-    private fun loadFallbackPeople() {
-        val fallbackNames = util.loadPeopleFromAssets(getApplication())
-        if (fallbackNames.isNotEmpty()) {
-            _people.value = fallbackNames.mapIndexed { index, name ->
-                Person(id = index + 1, name = name)
+                _errorMessage.value = it.message ?: "Error al cargar personas"
             }
         }
     }
