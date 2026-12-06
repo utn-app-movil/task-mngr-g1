@@ -1,11 +1,13 @@
 package cr.ac.utn.taskmanager
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.View
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -36,7 +38,7 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
     private lateinit var tvCancelledCount: TextView
     private lateinit var spFilterStatus: Spinner
 
-    private var allTasksList: List<Task> = emptyList()
+    private var progressDialog: AlertDialog? = null
     private val filterOptions = arrayOf("TODAS", "PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED")
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -66,51 +68,62 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
         observeViewModel()
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Recarga al volver de TaskActivity (crear/editar/eliminar)
+        taskViewModel.refresh()
+    }
+
+    override fun onStop() {
+        hideLoading()
+        super.onStop()
+    }
+
     private fun setupFilterSpinner() {
-        val filterAdapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_spinner_item,
-            filterOptions
-        )
+        val filterAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, filterOptions)
         filterAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         spFilterStatus.adapter = filterAdapter
 
         spFilterStatus.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                applyCurrentFilter()
+                val selected = filterOptions[position]
+                taskViewModel.setStatusFilter(if (selected == "TODAS") null else selected)
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
     }
 
-    private fun applyCurrentFilter() {
-        val selectedFilter = filterOptions[spFilterStatus.selectedItemPosition]
-        val filtered = if (selectedFilter == "TODAS") {
-            allTasksList
-        } else {
-            allTasksList.filter { it.status.name.equals(selectedFilter, ignoreCase = true) }
+    private fun showLoading() {
+        if (progressDialog?.isShowing != true) {
+            progressDialog = util.showProgressDialog(this, getString(R.string.TextLoading))
         }
-        taskAdapter.updateTasks(filtered)
+    }
+
+    private fun hideLoading() {
+        progressDialog?.dismiss()
+        progressDialog = null
     }
 
     private fun observeViewModel() {
-        val progressDialog = util.showProgressDialog(this, getString(R.string.TextLoading))
-        var isFirstLoad = true
-
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    taskViewModel.tasks.collect { tasks ->
-                        allTasksList = tasks
-                        applyCurrentFilter()
-                        if (isFirstLoad) {
-                            isFirstLoad = false
-                            progressDialog.dismiss()
+                    taskViewModel.tasks.collect { taskAdapter.updateTasks(it) }
+                }
+                launch {
+                    taskViewModel.isLoading.collect { loading ->
+                        if (loading) showLoading() else hideLoading()
+                    }
+                }
+                launch {
+                    taskViewModel.errorMessage.collect { msg ->
+                        if (msg != null) {
+                            Toast.makeText(this@TaskListActivity, msg, Toast.LENGTH_LONG).show()
+                            taskViewModel.clearError()
                         }
                     }
                 }
-
                 launch {
                     taskViewModel.taskMetrics.collect { metrics ->
                         if (metrics != null) {
@@ -127,11 +140,6 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     override fun onItemClick(task: Task) {
-        util.openActivity(
-            this,
-            TaskActivity::class.java,
-            EXTRA_MESSAGE_ID,
-            task.id.toString()
-        )
+        util.openActivity(this, TaskActivity::class.java, EXTRA_MESSAGE_ID, task.id.toString())
     }
 }

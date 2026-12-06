@@ -6,9 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import cr.ac.utn.taskmanager.TaskManagerApp
+import cr.ac.utn.taskmanager.data.remote.toUserMessage
 import cr.ac.utn.taskmanager.domain.model.Person
 import cr.ac.utn.taskmanager.domain.repository.IPeopleRepository
-import cr.ac.utn.taskmanager.util.util
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,31 +21,18 @@ class PeopleViewModel(application: Application) : AndroidViewModel(application) 
     private val _people = MutableStateFlow<List<Person>>(emptyList())
     val people: StateFlow<List<Person>> = _people.asStateFlow()
 
-    init {
-        loadPeople()
-    }
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error.asStateFlow()
+
+    init { loadPeople() }
+
+    fun clearError() { _error.value = null }
 
     fun loadPeople() {
         viewModelScope.launch {
-            val result = repository.getPeople()
-            result.onSuccess { personList ->
-                if (personList.isNotEmpty()) {
-                    _people.value = personList
-                } else {
-                    loadFallbackPeople()
-                }
-            }.onFailure {
-                loadFallbackPeople()
-            }
-        }
-    }
-
-    private fun loadFallbackPeople() {
-        val fallbackNames = util.loadPeopleFromAssets(getApplication())
-        if (fallbackNames.isNotEmpty()) {
-            _people.value = fallbackNames.mapIndexed { index, name ->
-                Person(id = index + 1, name = name)
-            }
+            repository.getPeople()
+                .onSuccess { _people.value = it }
+                .onFailure { _error.value = "Personas: ${it.toUserMessage()}" }
         }
     }
 
