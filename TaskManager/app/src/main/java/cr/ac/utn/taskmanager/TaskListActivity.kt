@@ -6,6 +6,7 @@ import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -85,7 +86,8 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
     }
 
     private fun applyCurrentFilter() {
-        val selectedFilter = filterOptions[spFilterStatus.selectedItemPosition]
+        if (!::taskAdapter.isInitialized) return
+        val selectedFilter = filterOptions.getOrNull(spFilterStatus.selectedItemPosition) ?: "TODAS"
         val filtered = if (selectedFilter == "TODAS") {
             allTasksList
         } else {
@@ -112,6 +114,15 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
                 }
 
                 launch {
+                    taskViewModel.error.collect { error ->
+                        if (error != null) {
+                            Toast.makeText(this@TaskListActivity, error, Toast.LENGTH_LONG).show()
+                            taskViewModel.clearError()
+                        }
+                    }
+                }
+
+                launch {
                     taskViewModel.taskMetrics.collect { metrics ->
                         if (metrics != null) {
                             tvTotalTasks.text = "Total: ${metrics.totalTasks}"
@@ -119,6 +130,12 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
                             tvInProgressCount.text = "In Progress: ${metrics.inProgressCount}"
                             tvCompletedCount.text = "Completed: ${metrics.completedCount}"
                             tvCancelledCount.text = "Cancelled: ${metrics.cancelledCount}"
+                        } else {
+                            tvTotalTasks.text = "Total: —"
+                            tvPendingCount.text = "Pending: —"
+                            tvInProgressCount.text = "In Progress: —"
+                            tvCompletedCount.text = "Completed: —"
+                            tvCancelledCount.text = "Cancelled: —"
                         }
                     }
                 }

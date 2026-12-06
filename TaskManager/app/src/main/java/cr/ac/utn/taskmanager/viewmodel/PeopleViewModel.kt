@@ -8,18 +8,23 @@ import androidx.lifecycle.viewModelScope
 import cr.ac.utn.taskmanager.TaskManagerApp
 import cr.ac.utn.taskmanager.domain.model.Person
 import cr.ac.utn.taskmanager.domain.repository.IPeopleRepository
-import cr.ac.utn.taskmanager.util.util
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import java.io.IOException
 
 class PeopleViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val repository: IPeopleRepository = (application as TaskManagerApp).peopleRepository
+    private val repository: IPeopleRepository =
+        (application as TaskManagerApp).peopleRepository
 
     private val _people = MutableStateFlow<List<Person>>(emptyList())
     val people: StateFlow<List<Person>> = _people.asStateFlow()
+
+    private val _error = MutableStateFlow<String?>(null)
+    val error: StateFlow<String?> = _error.asStateFlow()
 
     init {
         loadPeople()
@@ -27,29 +32,26 @@ class PeopleViewModel(application: Application) : AndroidViewModel(application) 
 
     fun loadPeople() {
         viewModelScope.launch {
-            val result = repository.getPeople()
-            result.onSuccess { personList ->
-                if (personList.isNotEmpty()) {
-                    _people.value = personList
-                } else {
-                    loadFallbackPeople()
-                }
-            }.onFailure {
-                loadFallbackPeople()
-            }
-        }
-    }
+            _error.value = null
 
-    private fun loadFallbackPeople() {
-        val fallbackNames = util.loadPeopleFromAssets(getApplication())
-        if (fallbackNames.isNotEmpty()) {
-            _people.value = fallbackNames.mapIndexed { index, name ->
-                Person(id = index + 1, name = name)
+            val result = repository.getPeople()
+
+            result.onSuccess { personList ->
+                _people.value = personList
+            }.onFailure {
+                _people.value = emptyList()
+                if (it is CancellationException) throw it
+                _error.value = if (it is IOException) {
+                    "Unable to connect to the server. Please check your internet connection."
+                } else {
+                    it.message ?: "Error loading people"
+                }
             }
         }
     }
 
     class Factory(private val application: Application) : ViewModelProvider.Factory {
+
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
             if (modelClass.isAssignableFrom(PeopleViewModel::class.java)) {

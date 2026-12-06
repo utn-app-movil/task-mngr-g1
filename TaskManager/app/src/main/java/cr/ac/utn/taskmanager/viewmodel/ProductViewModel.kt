@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import java.io.IOException
 
 class ProductViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -38,7 +40,13 @@ class ProductViewModel(application: Application) : AndroidViewModel(application)
             result.onSuccess { productList ->
                 _products.value = productList
             }.onFailure { exception ->
-                _errorMessage.value = exception.message ?: "Error loading products"
+                if (exception is CancellationException) throw exception
+                _products.value = emptyList()
+                _errorMessage.value = if (exception is IOException) {
+                    "Unable to connect to the server. Please check your internet connection."
+                } else {
+                    exception.message ?: "Error loading products"
+                }
             }
             _isLoading.value = false
         }
