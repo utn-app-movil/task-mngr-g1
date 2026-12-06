@@ -29,13 +29,7 @@ class PeopleViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             val result = repository.getPeople()
             result.onSuccess { personList ->
-                if (personList.isNotEmpty()) {
-                    _people.value = personList
-                } else {
-                    loadFallbackPeople()
-                }
-            }.onFailure {
-                loadFallbackPeople()
+                _people.value = personList
             }
         }
     }

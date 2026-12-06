@@ -26,6 +26,7 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
     private val _currentStatusFilter = MutableStateFlow<String?>(null)
 
     val tasks: StateFlow<List<Task>> = repository.getTasks()
+
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5000),
@@ -85,7 +86,7 @@ class TaskViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val taskToInsert = task.copy(
                     id = 0,
-                    status = TaskStatus.COMPLETED,
+                    status = TaskStatus.PENDING,
                     creationDate = LocalDate.now(),
                     statusChangeDateTime = LocalDateTime.now()
                 )
