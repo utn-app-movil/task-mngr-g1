@@ -2,6 +2,7 @@ package cr.ac.utn.taskmanager
 
 import android.os.Bundle
 import android.view.View
+import android.widget.Toast
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
 import android.widget.Spinner
@@ -37,6 +38,8 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
     private lateinit var spFilterStatus: Spinner
 
     private var allTasksList: List<Task> = emptyList()
+
+    private var firstResume = true
     private val filterOptions = arrayOf("TODAS", "PENDING", "IN_PROGRESS", "COMPLETED", "CANCELLED")
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -65,7 +68,14 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
 
         observeViewModel()
     }
-
+    override fun onResume() {
+        super.onResume()
+        if (firstResume) {
+            firstResume = false
+        } else {
+            taskViewModel.loadAll()
+        }
+    }
     private fun setupFilterSpinner() {
         val filterAdapter = ArrayAdapter(
             this,
@@ -100,6 +110,14 @@ class TaskListActivity : AppCompatActivity(), OnItemClickListener {
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    taskViewModel.errorMessage.collect { message ->
+                        if (message != null) {
+                            Toast.makeText(this@TaskListActivity, message, Toast.LENGTH_LONG).show()
+                            taskViewModel.clearError()
+                        }
+                    }
+                }
                 launch {
                     taskViewModel.tasks.collect { tasks ->
                         allTasksList = tasks
