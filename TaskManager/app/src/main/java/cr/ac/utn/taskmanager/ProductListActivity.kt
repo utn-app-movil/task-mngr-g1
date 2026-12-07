@@ -57,24 +57,18 @@ class ProductListActivity : AppCompatActivity(), OnProductItemClickListener {
 
     private fun observeViewModel() {
         val progressDialog = util.showProgressDialog(this, getString(R.string.TextLoading))
-        var isFirstLoad = true
 
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     productViewModel.products.collect { products ->
                         productAdapter.updateProducts(products)
-                        if (isFirstLoad && products.isNotEmpty()) {
-                            isFirstLoad = false
-                            progressDialog.dismiss()
-                        }
                     }
                 }
 
                 launch {
                     productViewModel.isLoading.collect { isLoading ->
-                        if (!isLoading && isFirstLoad) {
-                            isFirstLoad = false
+                        if (!isLoading && progressDialog.isShowing) {
                             progressDialog.dismiss()
                         }
                     }
