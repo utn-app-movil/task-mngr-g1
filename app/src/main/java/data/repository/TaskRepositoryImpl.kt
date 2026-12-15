@@ -7,8 +7,12 @@ import domain.model.Task
 import domain.repository.ITaskRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
 
-class TaskRepositoryImpl(private val taskDao: ITaskDao): ITaskRepository {
+class TaskRepositoryImpl @Inject constructor(
+    private val taskDao: ITaskDao
+) : ITaskRepository {
+
     override fun observeTasks(): Flow<List<Task>> =
         taskDao.observeTasks().map { tasks ->
             tasks.map { it.toDomain() }
